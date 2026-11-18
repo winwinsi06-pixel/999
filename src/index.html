@@ -1,0 +1,1491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fizzwick — Small-batch sparkling soda</title>
+<meta name="description" content="Small-batch sparkling soda made with real fruit and botanicals. Shop flavors, find stockists, mix recipes.">
+<meta name="theme-color" content="#f4ead5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23ff6a3d' stroke='%231d1a16' stroke-width='6'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' font-family='Impact,sans-serif' fill='%231d1a16'%3EF%3C/text%3E%3C/svg%3E">
+<style>
+/* ---------- Embedded fonts (SIL Open Font License: Anton, Space Grotesk) ---------- */
+@font-face{font-family:"Anton";font-weight:400;font-style:normal;font-display:swap;src:url(data:font/woff2;base64,__FONT_ANTON__) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-weight:400;font-style:normal;font-display:swap;src:url(data:font/woff2;base64,__FONT_SG400__) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-weight:500;font-style:normal;font-display:swap;src:url(data:font/woff2;base64,__FONT_SG500__) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-weight:700;font-style:normal;font-display:swap;src:url(data:font/woff2;base64,__FONT_SG700__) format("woff2")}
+
+/* ---------- Tokens ---------- */
+:root{
+  --paper:#f4ead5; --paper-2:#ecdfc2; --card:#fffaf0; --ink:#1d1a16; --ink-2:#4a4338; --muted:#6b6255;
+  --grid:rgba(70,95,140,.12); --grid-major:rgba(70,95,140,.22);
+  --accent:#ff6a3d; --c:var(--accent);
+  --yellow:#ffcf33; --pink:#ff4fa0; --green:#36d399; --purple:#9b6bff; --blue:#5bb8ff;
+  --ok:#1f9d63; --err:#c8261b;
+  --display:"Anton","Bebas Neue","Oswald",Impact,"Haettenschweiler","Arial Narrow Bold",sans-serif;
+  --body:"Space Grotesk",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r:14px; --bw:2.5px; --sh:6px 6px 0 var(--ink); --sh-sm:4px 4px 0 var(--ink);
+  --wrap:1200px; --gut:clamp(16px,4vw,40px);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+body{
+  margin:0; color:var(--ink); font:16px/1.55 var(--body); background-color:var(--paper);
+  background-image:
+    linear-gradient(var(--grid-major) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid-major) 1px,transparent 1px),
+    linear-gradient(var(--grid) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:120px 120px,120px 120px,24px 24px,24px 24px;
+  background-position:-1px -1px;
+  overflow-x:hidden;
+}
+img,svg{max-width:100%;display:block}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:-999px;top:8px;z-index:100;background:var(--ink);color:var(--paper);padding:.6em 1em;border-radius:8px}
+.skip:focus{left:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--gut)}
+.muted{color:var(--muted)}
+.svg-display{font-family:var(--display)} .svg-body{font-family:var(--body)}
+
+/* ---------- Type ---------- */
+h1,h2,h3,h4,.display{font-family:var(--display);font-weight:400;text-transform:uppercase;line-height:.9;letter-spacing:.005em;margin:0 0 .4em}
+h1{font-size:clamp(3rem,9vw,7.25rem)}
+h2{font-size:clamp(2.2rem,5.5vw,4.25rem)}
+h3{font-size:clamp(1.4rem,2.4vw,1.9rem);line-height:.95}
+h4{font-size:1.25rem}
+p{margin:0 0 1em}
+.kicker{font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:.75rem;margin:0 0 .5em}
+.lede{font-size:clamp(1.05rem,1.6vw,1.25rem);max-width:56ch}
+.hl{background:var(--c);padding:0 .12em;box-decoration-break:clone;-webkit-box-decoration-break:clone;border-radius:4px}
+.ink-u{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+
+/* ---------- Primitives ---------- */
+.card{background:var(--card);border:var(--bw) solid var(--ink);border-radius:var(--r);box-shadow:var(--sh)}
+.hover{transition:transform .15s ease,box-shadow .15s ease}
+.hover:hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--ink)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.5em;cursor:pointer;text-decoration:none;
+  font-family:var(--display);text-transform:uppercase;font-size:1.1rem;letter-spacing:.03em;line-height:1;
+  padding:.78em 1.3em;border:var(--bw) solid var(--ink);border-radius:999px;background:var(--c);color:var(--ink);
+  box-shadow:var(--sh-sm);transition:transform .12s ease,box-shadow .12s ease;white-space:nowrap
+}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none;box-shadow:var(--sh-sm)}
+.btn-ghost{background:var(--card)} .btn-ink{background:var(--ink);color:var(--paper)}
+.btn-sm{font-size:.95rem;padding:.6em 1em}
+.btn-block{width:100%}
+.chip{display:inline-flex;align-items:center;gap:.4em;padding:.45em .9em;border:2px solid var(--ink);border-radius:999px;background:var(--card);font-weight:700;font-size:.85rem;cursor:pointer;text-decoration:none}
+.chip[aria-pressed="true"],.chip.on{background:var(--ink);color:var(--paper)}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.badge{position:absolute;top:12px;left:12px;z-index:2;background:var(--card);border:2px solid var(--ink);border-radius:999px;padding:.25em .7em;font-weight:700;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;box-shadow:3px 3px 0 var(--ink);transform:rotate(-4deg)}
+.swatch{display:inline-block;width:.9em;height:.9em;border-radius:50%;background:var(--c);border:2px solid var(--ink);vertical-align:-.1em}
+.section{padding:clamp(48px,8vw,96px) 0}
+.section-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:1rem;margin-bottom:2rem}
+.section-head h2{margin:0}
+.grid{display:grid;gap:clamp(18px,2.4vw,28px)}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.g3{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.g4{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+.pad{padding:clamp(18px,3vw,32px)}
+.stack>*+*{margin-top:1rem}
+hr.rule{border:0;border-top:var(--bw) dashed var(--ink);margin:2rem 0;opacity:.5}
+
+/* ---------- Header ---------- */
+.announce{background:var(--ink);color:var(--paper);font-size:.85rem;font-weight:500;text-align:center;padding:.5em var(--gut)}
+.announce b{color:var(--yellow)}
+.site-head{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:var(--bw) solid var(--ink)}
+.head-row{display:flex;align-items:center;gap:1rem;height:72px}
+.logo{display:flex;align-items:center;gap:.55rem;text-decoration:none;font-family:var(--display);font-size:1.9rem;text-transform:uppercase;letter-spacing:.01em;flex-shrink:0}
+.logo svg{width:40px;height:40px;transition:transform .4s}
+.logo:hover svg{transform:rotate(-25deg)}
+.nav{display:flex;gap:.25rem;margin-left:auto}
+.nav a{text-decoration:none;font-weight:700;padding:.5em .8em;border-radius:999px;border:2px solid transparent}
+.nav a:hover{border-color:var(--ink)}
+.nav a[aria-current="page"]{background:var(--ink);color:var(--paper)}
+.bag-btn{position:relative;margin-left:.5rem;background:var(--yellow)}
+.bag-count{position:absolute;top:-8px;right:-8px;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:var(--pink);border:2px solid var(--ink);font:700 .78rem/20px var(--body);text-align:center}
+.bag-count[data-n="0"]{display:none}
+.bump{animation:bump .4s}
+@keyframes bump{40%{transform:scale(1.35) rotate(-8deg)}}
+.menu-btn{display:none;margin-left:auto}
+@media (max-width:900px){
+  .menu-btn{display:inline-flex}
+  .nav{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;gap:0;background:var(--paper);border-bottom:var(--bw) solid var(--ink);padding:.5rem var(--gut) 1rem}
+  .nav.open{display:flex}
+  .nav a{padding:.8em .6em;font-size:1.1rem}
+  .bag-btn{margin-left:.25rem}
+}
+
+/* ---------- Hero ---------- */
+.hero{padding:clamp(32px,6vw,72px) 0 clamp(48px,7vw,90px)}
+.hero-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(24px,4vw,56px);align-items:center}
+@media (max-width:900px){.hero-grid{grid-template-columns:1fr}}
+.hero h1{margin-bottom:.25em}
+.hero h1 .row{display:block}
+.hero h1 .tilt{display:inline-block;transform:rotate(-3deg);background:var(--yellow);border:var(--bw) solid var(--ink);padding:0 .12em;border-radius:10px;box-shadow:var(--sh-sm);margin:.05em 0}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:.8rem;margin:1.5rem 0}
+.hero-facts{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;font-weight:700;font-size:.9rem;padding:0;margin:0;list-style:none}
+.hero-facts li::before{content:"✳ ";color:var(--accent)}
+.fan{position:relative;height:clamp(360px,44vw,520px);max-width:560px;margin:0 auto;width:100%}
+.polaroid{position:absolute;width:56%;background:#fffdf7;border:var(--bw) solid var(--ink);border-radius:6px;padding:10px 10px 38px;box-shadow:var(--sh);transition:transform .35s cubic-bezier(.2,.8,.2,1.2);text-decoration:none}
+.polaroid svg{border:2px solid var(--ink);border-radius:3px;width:100%;height:auto;aspect-ratio:1}
+.polaroid figcaption{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-weight:700;font-size:.9rem;transform:rotate(-1deg)}
+.polaroid:nth-child(1){left:2%;top:14%;transform:rotate(-13deg);z-index:1}
+.polaroid:nth-child(2){left:22%;top:2%;transform:rotate(-3deg);z-index:2}
+.polaroid:nth-child(3){left:42%;top:12%;transform:rotate(8deg);z-index:3}
+.polaroid:nth-child(4){left:28%;top:36%;transform:rotate(15deg);z-index:4;width:48%}
+.fan:hover .polaroid:nth-child(1){transform:rotate(-19deg) translate(-26px,8px)}
+.fan:hover .polaroid:nth-child(2){transform:rotate(-6deg) translate(-6px,-14px)}
+.fan:hover .polaroid:nth-child(3){transform:rotate(13deg) translate(24px,-4px)}
+.fan:hover .polaroid:nth-child(4){transform:rotate(20deg) translate(16px,22px)}
+.polaroid:hover{z-index:9!important}
+.tape{position:absolute;top:-14px;left:50%;width:86px;height:26px;margin-left:-43px;background:rgba(255,207,51,.75);border:1.5px solid rgba(29,26,22,.35);transform:rotate(-4deg)}
+.sticker{position:absolute;z-index:10;display:grid;place-items:center;text-align:center;font-family:var(--display);text-transform:uppercase;line-height:.95;color:var(--ink);pointer-events:none}
+.sticker.round{width:clamp(88px,11vw,118px);aspect-ratio:1;border-radius:50%;background:var(--green);border:var(--bw) solid var(--ink);box-shadow:var(--sh-sm);font-size:clamp(.95rem,1.4vw,1.2rem);padding:10px;right:-2%;top:-2%;transform:rotate(12deg)}
+.sticker.burst{width:clamp(110px,14vw,150px);aspect-ratio:1;left:-4%;bottom:6%;transform:rotate(-12deg);font-size:clamp(1rem,1.6vw,1.35rem)}
+.sticker.burst svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(4px 4px 0 var(--ink))}
+.sticker.burst span{position:relative}
+.sticker.oval{right:2%;bottom:2%;background:var(--pink);border:var(--bw) solid var(--ink);border-radius:50%;padding:.7em 1.1em;box-shadow:var(--sh-sm);transform:rotate(-7deg);font-size:clamp(.95rem,1.4vw,1.15rem)}
+.spin{animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- Marquee ---------- */
+.marquee{border-block:var(--bw) solid var(--ink);background:var(--ink);color:var(--paper);overflow:hidden;white-space:nowrap}
+.marquee-track{display:inline-flex;gap:2.2rem;padding:.7rem 0;animation:marq 32s linear infinite;font-family:var(--display);text-transform:uppercase;font-size:clamp(1.4rem,3vw,2.2rem)}
+.marquee-track span{display:inline-flex;align-items:center;gap:.8rem}
+.marquee-track i{display:inline-block;width:.75em;height:.75em;border-radius:50%;background:var(--c);border:2px solid var(--paper)}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* ---------- Product cards ---------- */
+.pcard{display:flex;flex-direction:column;overflow:hidden}
+.pcard-media{position:relative;display:block;background:var(--c);border-bottom:var(--bw) solid var(--ink);aspect-ratio:4/3.4;overflow:hidden}
+.pcard-media::before,.art-panel::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.4) 2px,transparent 2.5px);background-size:18px 18px}
+.pcard-media svg{position:relative;height:88%;width:auto;margin:6% auto 0;transition:transform .35s cubic-bezier(.2,.8,.2,1.3)}
+.pcard:hover .pcard-media svg{transform:rotate(-6deg) translateY(-6px) scale(1.04)}
+.pcard-body{padding:18px 18px 20px;display:flex;flex-direction:column;flex:1}
+.pcard-body h3{margin-bottom:.25em}
+.pcard-body h3 a{text-decoration:none}
+.pcard-body p.muted{font-size:.95rem;flex:1}
+.pcard-foot{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.6rem}
+.price{font-family:var(--display);font-size:1.45rem}
+
+/* ---------- Generic blocks ---------- */
+.page-head{padding:clamp(36px,6vw,72px) 0 clamp(20px,3vw,32px)}
+.page-head .lede{margin-top:.6rem}
+.crumbs{display:flex;flex-wrap:wrap;gap:.4rem;font-size:.85rem;font-weight:700;margin-bottom:1rem;padding:0;list-style:none}
+.crumbs li+li::before{content:"/";margin-right:.4rem;opacity:.5}
+.crumbs a{text-decoration:none}.crumbs a:hover{text-decoration:underline}
+.tile{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:260px;padding:22px;text-decoration:none;background:var(--c);overflow:hidden}
+.tile h3{font-size:clamp(1.9rem,3.4vw,2.8rem);margin:0;position:relative;z-index:1}
+.tile p{position:relative;z-index:1;margin:.3rem 0 0;font-weight:500}
+.tile .tile-art{position:absolute;right:-10px;top:-6px;width:60%;transition:transform .35s}
+.tile:hover .tile-art{transform:rotate(-8deg) scale(1.05)}
+.steps{counter-reset:s}
+.step{position:relative;padding-top:2.6rem}
+.step::before{counter-increment:s;content:counter(s);position:absolute;top:-22px;left:20px;width:52px;height:52px;display:grid;place-items:center;font-family:var(--display);font-size:1.7rem;background:var(--c);border:var(--bw) solid var(--ink);border-radius:50%;box-shadow:var(--sh-sm)}
+.quote{font-family:var(--display);text-transform:uppercase;font-size:clamp(1.4rem,2.4vw,1.9rem);line-height:1.02;margin:0 0 1rem}
+.cta-band{background:var(--c);display:grid;grid-template-columns:1.3fr auto;gap:1.5rem;align-items:center}
+@media (max-width:760px){.cta-band{grid-template-columns:1fr}}
+.cta-band h2{margin:0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,56px);align-items:start}
+@media (max-width:860px){.split{grid-template-columns:1fr}}
+.table{width:100%;border-collapse:collapse;background:var(--card)}
+.table th,.table td{text-align:left;padding:.7em .9em;border-bottom:2px solid var(--ink)}
+.table thead th{background:var(--ink);color:var(--paper);font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.03em}
+.table tr:last-child td{border-bottom:0}
+.table-wrap{overflow-x:auto;border:var(--bw) solid var(--ink);border-radius:var(--r);box-shadow:var(--sh)}
+.note{border:2px dashed var(--ink);border-radius:10px;padding:.8em 1em;background:color-mix(in srgb,var(--yellow) 35%,var(--card));font-size:.92rem}
+
+/* ---------- Product page ---------- */
+.pdp{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(24px,4vw,56px);align-items:start;padding:clamp(24px,4vw,48px) 0}
+@media (max-width:900px){.pdp{grid-template-columns:1fr}}
+.art-panel{position:relative;background:var(--c);aspect-ratio:1;display:grid;place-items:center;overflow:hidden;position:sticky;top:96px}
+@media (max-width:900px){.art-panel{position:relative;top:0}}
+.art-panel>svg{position:relative;height:84%;width:auto;transform:rotate(-5deg);filter:drop-shadow(8px 8px 0 rgba(29,26,22,.9))}
+.art-panel .fruit-float{position:absolute;width:22%;opacity:.95}
+.art-panel .sticker.round{right:6%;top:6%;background:var(--yellow)}
+.variant-row{display:flex;flex-wrap:wrap;gap:.6rem;margin:.4rem 0 1.2rem}
+.variant{border:var(--bw) solid var(--ink);border-radius:12px;background:var(--card);padding:.6em 1em;cursor:pointer;text-align:left;box-shadow:3px 3px 0 var(--ink)}
+.variant small{display:block;color:var(--muted);font-weight:500}
+.variant[aria-checked="true"]{background:var(--c);transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.variant b{font-weight:700}
+.buy-row{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center}
+.qty{display:inline-flex;align-items:center;border:var(--bw) solid var(--ink);border-radius:999px;background:var(--card);overflow:hidden}
+.qty button{width:40px;height:44px;border:0;background:none;cursor:pointer;font-size:1.25rem;font-weight:700}
+.qty button:hover{background:var(--paper-2)}
+.qty output,.qty input{width:38px;text-align:center;font-weight:700;border:0;background:none}
+.qty.sm button{width:32px;height:34px;font-size:1.05rem}
+.acc{border:var(--bw) solid var(--ink);border-radius:12px;background:var(--card);margin-top:.8rem;overflow:hidden}
+.acc summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.9em 1.1em;font-family:var(--display);text-transform:uppercase;font-size:1.2rem;letter-spacing:.02em}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary::after{content:"+";font-size:1.6rem;line-height:1;transition:transform .2s}
+.acc[open] summary::after{transform:rotate(45deg)}
+.acc[open] summary{border-bottom:2px dashed var(--ink)}
+.acc .acc-body{padding:1em 1.1em}
+.notes{display:flex;flex-wrap:wrap;gap:.5rem;padding:0;margin:0 0 1rem;list-style:none}
+.notes li{background:var(--card);border:2px solid var(--ink);border-radius:999px;padding:.3em .8em;font-weight:500;font-size:.9rem}
+.perks{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-top:1.2rem;font-size:.85rem;font-weight:700;text-align:center}
+.perks div{border:2px solid var(--ink);border-radius:10px;padding:.6em .4em;background:var(--card)}
+
+/* ---------- Recipes ---------- */
+.rcard{overflow:hidden;display:flex;flex-direction:column;text-decoration:none}
+.rcard .rc-media{background:var(--c);border-bottom:var(--bw) solid var(--ink)}
+.rcard .rc-media svg{width:100%;height:auto;aspect-ratio:1.25}
+.rcard .rc-body{padding:18px}
+.meta{display:flex;flex-wrap:wrap;gap:.5rem;font-size:.85rem;font-weight:700}
+.meta span{border:2px solid var(--ink);border-radius:999px;padding:.2em .7em;background:var(--card)}
+.ingred{list-style:none;padding:0;margin:0}
+.ingred li{border-bottom:2px dashed rgba(29,26,22,.25);padding:.55em 0}
+.ingred label{display:flex;gap:.7em;align-items:flex-start;cursor:pointer}
+.ingred input{width:20px;height:20px;accent-color:var(--ink);margin-top:.15em;flex-shrink:0}
+.ingred input:checked+span{text-decoration:line-through;opacity:.55}
+.method{padding:0;margin:0;list-style:none;counter-reset:m}
+.method li{position:relative;padding:0 0 1.2rem 3.4rem;min-height:2.6rem}
+.method li::before{counter-increment:m;content:counter(m);position:absolute;left:0;top:-.1rem;width:2.4rem;height:2.4rem;display:grid;place-items:center;background:var(--c);border:2px solid var(--ink);border-radius:50%;font-family:var(--display);font-size:1.2rem}
+
+/* ---------- Stockists ---------- */
+.stock-layout{display:grid;grid-template-columns:1.5fr 1fr;gap:clamp(18px,3vw,28px);align-items:start}
+@media (max-width:960px){.stock-layout{grid-template-columns:1fr}}
+.map{overflow:hidden;position:relative}
+.map svg{width:100%;height:auto}
+.pin{cursor:pointer;transition:opacity .2s}
+.pin .pin-body{transition:transform .2s;transform-box:fill-box;transform-origin:50% 100%}
+.pin:hover .pin-body,.pin:focus .pin-body,.pin.sel .pin-body{transform:scale(1.3)}
+.pin:focus{outline:none}
+.pin:focus-visible .pin-body{stroke-width:4}
+.pin.dim{opacity:.18;pointer-events:none}
+.map-legend{display:flex;flex-wrap:wrap;gap:.4rem 1rem;padding:.7rem 1rem;border-top:var(--bw) solid var(--ink);font-size:.85rem;font-weight:700}
+.map-legend span{display:inline-flex;align-items:center;gap:.4rem}
+.stock-list{list-style:none;margin:0;padding:0;max-height:640px;overflow:auto}
+.stock-list li{border-bottom:2px solid var(--ink)}
+.stock-list li:last-child{border-bottom:0}
+.stock-list button{display:grid;grid-template-columns:36px 1fr;gap:.8rem;width:100%;text-align:left;padding:.9rem 1rem;border:0;background:none;cursor:pointer}
+.stock-list button:hover,.stock-list li.sel button{background:color-mix(in srgb,var(--c) 30%,var(--card))}
+.stock-list .num{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--ink);font-weight:700;background:var(--c);font-size:.85rem}
+.stock-list h4{margin:0 0 .15rem;font-size:1.15rem}
+.stock-list p{margin:0;font-size:.9rem;color:var(--ink-2)}
+.field-search{display:flex;gap:.5rem;align-items:center;border:var(--bw) solid var(--ink);border-radius:999px;background:var(--card);padding:.2rem .4rem .2rem 1rem;box-shadow:var(--sh-sm)}
+.field-search input{border:0;background:none;flex:1;padding:.55rem 0;min-width:0}
+.field-search input:focus{outline:none}
+.field-search:focus-within{outline:3px solid var(--ink);outline-offset:3px}
+
+/* ---------- Forms ---------- */
+.form{display:grid;gap:1rem}
+.form .row2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.form .row3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:1rem}
+@media (max-width:620px){.form .row2,.form .row3{grid-template-columns:1fr}}
+.field label,.field legend{display:block;font-weight:700;font-size:.9rem;margin-bottom:.35rem}
+.field .opt{font-weight:500;color:var(--muted)}
+.input{width:100%;padding:.75em .9em;border:var(--bw) solid var(--ink);border-radius:10px;background:var(--card);box-shadow:3px 3px 0 var(--ink);transition:box-shadow .12s,transform .12s}
+.input:focus{outline:none;transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--c)}
+textarea.input{min-height:130px;resize:vertical}
+select.input{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 20px) 55%,calc(100% - 14px) 55%;background-size:6px 6px;background-repeat:no-repeat;padding-right:2.4em}
+.input[aria-invalid="true"]{border-color:var(--err);box-shadow:3px 3px 0 var(--err)}
+.err{color:var(--err);font-weight:700;font-size:.85rem;margin-top:.3rem;min-height:0}
+.err:empty{display:none}
+fieldset{border:0;padding:0;margin:0}
+.radio-card{display:flex;gap:.8rem;align-items:center;border:var(--bw) solid var(--ink);border-radius:12px;background:var(--card);padding:.85em 1em;cursor:pointer;box-shadow:3px 3px 0 var(--ink);margin-bottom:.6rem}
+.radio-card:has(input:checked){background:color-mix(in srgb,var(--c) 40%,var(--card))}
+.radio-card input{width:20px;height:20px;accent-color:var(--ink)}
+.radio-card .rc-main{flex:1}
+.radio-card small{display:block;color:var(--ink-2)}
+.form-ok{text-align:center}
+.form-ok .big{font-size:3rem}
+
+/* ---------- Bag drawer ---------- */
+.scrim{position:fixed;inset:0;background:rgba(29,26,22,.45);z-index:60;opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:61;width:min(440px,100%);background:var(--paper);border-left:var(--bw) solid var(--ink);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);box-shadow:-8px 0 0 var(--ink)}
+.drawer.on{transform:none}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.2rem;border-bottom:var(--bw) solid var(--ink)}
+.drawer-head h2{margin:0;font-size:2.2rem}
+.drawer-body{flex:1;overflow:auto;padding:1rem 1.2rem}
+.drawer-foot{border-top:var(--bw) solid var(--ink);padding:1rem 1.2rem;background:var(--card)}
+.icon-btn{width:44px;height:44px;border-radius:50%;border:var(--bw) solid var(--ink);background:var(--card);cursor:pointer;font-size:1.3rem;display:grid;place-items:center;box-shadow:3px 3px 0 var(--ink)}
+.line{display:grid;grid-template-columns:72px 1fr auto;gap:.9rem;align-items:center;padding:.8rem 0;border-bottom:2px dashed rgba(29,26,22,.3)}
+.line:last-child{border-bottom:0}
+.line-thumb{width:72px;height:72px;border:2px solid var(--ink);border-radius:10px;background:var(--c);display:grid;place-items:center;overflow:hidden}
+.line-thumb svg{height:88%;width:auto}
+.line h4{margin:0;font-size:1.1rem}
+.line h4 a{text-decoration:none}
+.line .v{font-size:.85rem;color:var(--muted);margin:.1rem 0 .4rem}
+.line .lp{font-family:var(--display);font-size:1.2rem;text-align:right}
+.link-btn{background:none;border:0;padding:0;cursor:pointer;font-size:.8rem;font-weight:700;text-decoration:underline;color:var(--ink-2)}
+.ship-meter{margin-bottom:.9rem;font-size:.9rem;font-weight:500}
+.meter{height:14px;border:2px solid var(--ink);border-radius:999px;background:var(--card);overflow:hidden;margin-top:.4rem}
+.meter i{display:block;height:100%;background:var(--green);border-right:2px solid var(--ink);transition:width .3s}
+.totals{display:grid;gap:.35rem;margin:.6rem 0 1rem}
+.totals div{display:flex;justify-content:space-between}
+.totals .grand{font-family:var(--display);font-size:1.6rem;text-transform:uppercase;border-top:2px solid var(--ink);padding-top:.5rem;margin-top:.3rem}
+.empty{text-align:center;padding:2.5rem 1rem}
+.empty svg{width:110px;margin:0 auto 1rem}
+
+/* ---------- Checkout ---------- */
+.co{display:grid;grid-template-columns:1.35fr 1fr;gap:clamp(20px,3vw,36px);align-items:start;padding-bottom:4rem}
+@media (max-width:960px){.co{grid-template-columns:1fr}.co-summary{order:-1}}
+.co h2{font-size:2rem;margin:0 0 1rem;display:flex;align-items:center;gap:.6rem}
+.co h2 .n{width:38px;height:38px;border-radius:50%;background:var(--c);border:var(--bw) solid var(--ink);display:grid;place-items:center;font-size:1.2rem}
+.co-summary{position:sticky;top:96px}
+@media (max-width:960px){.co-summary{position:relative;top:0}}
+.promo{display:flex;gap:.5rem;margin:.4rem 0 .2rem}
+.promo .input{box-shadow:none}
+
+/* ---------- Legal / prose ---------- */
+.prose{max-width:72ch}
+.prose h2{font-size:clamp(1.6rem,3vw,2.2rem);margin-top:1.8em}
+.prose h2:first-child{margin-top:0}
+.prose ul{padding-left:1.2em}.prose li{margin:.3em 0}
+.legal-layout{display:grid;grid-template-columns:240px 1fr;gap:clamp(20px,4vw,48px);align-items:start;padding-bottom:4rem}
+@media (max-width:800px){.legal-layout{grid-template-columns:1fr}}
+.side-nav{position:sticky;top:96px;display:grid;gap:.5rem}
+@media (max-width:800px){.side-nav{position:relative;top:0;display:flex;flex-wrap:wrap}}
+.side-nav a{text-decoration:none;font-weight:700;padding:.6em .9em;border:2px solid var(--ink);border-radius:10px;background:var(--card)}
+.side-nav a[aria-current="page"]{background:var(--ink);color:var(--paper)}
+
+/* ---------- Story ---------- */
+.timeline{position:relative;list-style:none;padding:0;margin:0}
+.timeline::before{content:"";position:absolute;left:31px;top:0;bottom:0;border-left:var(--bw) dashed var(--ink)}
+.timeline li{position:relative;padding:0 0 2rem 88px}
+.timeline .yr{position:absolute;left:0;top:-4px;width:64px;height:64px;border-radius:50%;background:var(--c);border:var(--bw) solid var(--ink);display:grid;place-items:center;font-family:var(--display);font-size:1.15rem;box-shadow:var(--sh-sm)}
+
+/* ---------- Footer ---------- */
+.site-foot{margin-top:clamp(40px,6vw,80px);background:var(--ink);color:var(--paper);padding:clamp(40px,6vw,72px) 0 1.5rem;position:relative}
+.site-foot a{text-decoration:none;opacity:.88}
+.site-foot a:hover{opacity:1;text-decoration:underline}
+.foot-grid{display:grid;grid-template-columns:1.6fr repeat(4,1fr);gap:2rem}
+@media (max-width:960px){.foot-grid{grid-template-columns:1fr 1fr}.foot-grid>:first-child{grid-column:1/-1}}
+.foot-grid h4{color:var(--yellow);font-size:1.3rem;margin-bottom:.8rem}
+.foot-grid ul{list-style:none;padding:0;margin:0;display:grid;gap:.45rem}
+.news{display:flex;gap:.5rem;margin-top:1rem;max-width:420px}
+.news .input{background:var(--paper);color:var(--ink);box-shadow:none;border-color:var(--paper)}
+.news .btn{box-shadow:3px 3px 0 var(--paper)}
+.foot-big{font-family:var(--display);text-transform:uppercase;font-size:clamp(4rem,17vw,15rem);line-height:.8;color:var(--paper);opacity:.08;text-align:center;margin:2rem 0 0;user-select:none;overflow:hidden;white-space:nowrap}
+.foot-small{display:flex;flex-wrap:wrap;gap:.6rem 1.4rem;justify-content:space-between;border-top:2px solid rgba(244,234,213,.25);padding-top:1.2rem;font-size:.85rem;opacity:.8}
+
+/* ---------- Toast & cookie ---------- */
+.toast{position:fixed;left:50%;bottom:20px;z-index:80;transform:translate(-50%,140%);background:var(--ink);color:var(--paper);padding:.8em 1.2em;border-radius:999px;font-weight:700;border:var(--bw) solid var(--paper);transition:transform .3s;max-width:calc(100% - 32px)}
+.toast.on{transform:translate(-50%,0)}
+.cookie{position:fixed;left:16px;bottom:16px;z-index:70;max-width:380px;padding:1rem 1.1rem;font-size:.9rem}
+.cookie p{margin:0 0 .7rem}
+.cookie .chips{gap:.5rem}
+@media (max-width:520px){.cookie{left:12px;right:12px;max-width:none}}
+
+/* page enter */
+#main>*{animation:enter .35s ease both}
+@keyframes enter{from{opacity:0;transform:translateY(10px)}}
+@media print{.site-head,.announce,.site-foot,.drawer,.scrim,.cookie,.toast{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- shared SVG definitions -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="shine" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity=".2"/>
+      <stop offset=".22" stop-color="#fff" stop-opacity=".45"/>
+      <stop offset=".34" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".8" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".25"/>
+    </linearGradient>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2.2" fill="#fff" fill-opacity=".38"/></pattern>
+    <pattern id="stripes" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="12" fill="#fff" fill-opacity=".22"/></pattern>
+  </defs>
+</svg>
+
+<div class="announce" id="announce"></div>
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="logo" href="#/" aria-label="Home" id="logo"></a>
+    <nav class="nav" id="nav" aria-label="Main"></nav>
+    <button class="btn btn-ghost btn-sm menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav">Menu</button>
+    <button class="btn btn-sm bag-btn" id="bagBtn" data-open-bag aria-label="Open bag">Bag <span class="bag-count" id="bagCount" data-n="0" aria-live="polite">0</span></button>
+  </div>
+</header>
+
+<main id="main" tabindex="-1"></main>
+
+<footer class="site-foot" id="foot"></footer>
+
+<div class="scrim" id="scrim" data-close-bag></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true" inert>
+  <div class="drawer-head"><h2 id="drawerTitle">Your bag</h2><button class="icon-btn" data-close-bag aria-label="Close bag">✕</button></div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot" id="drawerFoot"></div>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><div class="wrap section"><div class="card pad"><h2>Turn on JavaScript</h2><p>This shop runs entirely in your browser. Please enable JavaScript to browse and order.</p></div></div></noscript>
+
+<script>
+"use strict";
+/* =====================================================================
+   1. BRAND CONFIG — rename, recolor and re-price everything from here.
+   ===================================================================== */
+const BRAND = {
+  name: "Fizzwick",
+  tagline: "Small-batch sparkling soda",
+  city: "Port Mellow",
+  email: "hello@fizzwick.example",
+  wholesaleEmail: "trade@fizzwick.example",
+  phone: "+1 (555) 014-2290",
+  address: "Unit 4, Tinplate Yard, 18 Wharf Lane, Port Mellow",
+  hours: "Mon–Fri, 9am–5pm",
+  locale: "en-US",
+  currency: "USD",
+  freeShipping: 40,
+  promo: { code: "FIZZ10", pct: 10 },
+  social: ["Instagram", "TikTok", "Newsletter"],
+};
+const fmt = new Intl.NumberFormat(BRAND.locale, { style: "currency", currency: BRAND.currency });
+const money = n => fmt.format(n);
+const DELIVERY = [
+  { id: "standard", name: "Standard delivery", eta: "3–5 working days", price: 5.95, freeOver: BRAND.freeShipping },
+  { id: "express", name: "Express delivery", eta: "Next working day, order by 2pm", price: 9.95 },
+  { id: "pickup", name: "Collect from the Yard", eta: "Ready in 2 hours · Mon–Sat", price: 0 },
+];
+const CANS = [
+  { label: "4 cans", note: "Try it out", price: 9 },
+  { label: "12 cans", note: "Save 11%", price: 24 },
+  { label: "24 cans", note: "Save 19%", price: 44 },
+];
+const nut = (kcal, carbs, sugar) => [["Energy", kcal + " kcal"], ["Fat", "0g"], ["Carbohydrate", carbs], ["of which sugars", sugar], ["Protein", "0g"], ["Salt", "0.01g"]];
+
+const PRODUCTS = [
+  { slug: "blood-orange-bounce", name: "Blood Orange Bounce", canLabel: "BLOOD ORANGE", kicker: "Fruit Fizz", color: "#ff6a3d", fruit: "orange", art: "can",
+    collections: ["fruit-fizz"], badge: "Bestseller", variants: CANS,
+    short: "Juicy, a little bitter and very loud.",
+    desc: "Sicilian-style blood oranges pressed into lively spring water with a curl of grapefruit peel. It tastes like the first warm afternoon of the year — sweet, sharp and impossible to sip quietly.",
+    notes: ["Ruby blood orange", "Grapefruit peel", "Hint of vanilla"],
+    ingredients: "Sparkling spring water, blood orange juice from concentrate (8%), cane sugar, grapefruit peel extract, natural vanilla flavor, citric acid, black carrot (for color).",
+    nutrition: nut(38, "9.1g", "8.6g") },
+  { slug: "yuzu-lemon-zing", name: "Yuzu Lemon Zing", canLabel: "YUZU LEMON", kicker: "Fruit Fizz", color: "#ffcf33", fruit: "lemon", art: "can",
+    collections: ["fruit-fizz"], variants: CANS,
+    short: "Bright, floral citrus that wakes you right up.",
+    desc: "Fragrant yuzu meets sunny lemon with a pinch of sea salt to make it pop. Sharp at first, round by the last sip — our crew's go-to for 3pm slumps.",
+    notes: ["Yuzu zest", "Meyer lemon", "Pinch of sea salt"],
+    ingredients: "Sparkling spring water, lemon juice from concentrate (6%), cane sugar, yuzu juice (1%), sea salt, citric acid, natural lemon flavor.",
+    nutrition: nut(31, "7.5g", "7.1g") },
+  { slug: "hibiscus-berry-pop", name: "Hibiscus Berry Pop", canLabel: "HIBISCUS BERRY", kicker: "Botanicals", color: "#ff4fa0", fruit: "hibiscus", art: "can",
+    collections: ["botanicals"], badge: "Staff pick", variants: CANS,
+    short: "Tart hibiscus, raspberry and a pink, pink fizz.",
+    desc: "We steep whole hibiscus flowers overnight, then blend in raspberry and a squeeze of lime. Tart, floral and genuinely the pinkest thing in your fridge.",
+    notes: ["Hibiscus flower", "Raspberry", "Lime squeeze"],
+    ingredients: "Sparkling spring water, hibiscus infusion (12%), cane sugar, raspberry juice from concentrate (3%), lime juice, citric acid.",
+    nutrition: nut(29, "7.0g", "6.8g") },
+  { slug: "cucumber-mint-chill", name: "Cucumber Mint Chill", canLabel: "CUCUMBER MINT", kicker: "Botanicals", color: "#36d399", fruit: "cucumber", art: "can",
+    collections: ["botanicals"], variants: CANS,
+    short: "Garden-cool cucumber with a fresh mint finish.",
+    desc: "Cold-pressed cucumber, garden mint and a squeeze of lime. Barely sweet, extremely refreshing, and built for long lunches in the sun.",
+    notes: ["Cold-pressed cucumber", "Spearmint", "Lime"],
+    ingredients: "Sparkling spring water, cucumber juice (5%), cane sugar, lime juice, spearmint extract, citric acid.",
+    nutrition: nut(22, "5.2g", "5.0g") },
+  { slug: "concord-grape-groove", name: "Concord Grape Groove", canLabel: "CONCORD GRAPE", kicker: "Fruit Fizz", color: "#9b6bff", fruit: "grape", art: "can",
+    collections: ["fruit-fizz"], variants: CANS,
+    short: "Deep, jammy grape soda — the grown-up version.",
+    desc: "Concord grapes give this one a big, jammy, nostalgic flavor; a little black tea gives it backbone. Like the grape soda you remember, only better.",
+    notes: ["Concord grape", "Black tea", "Blackcurrant"],
+    ingredients: "Sparkling spring water, grape juice from concentrate (10%), cane sugar, black tea infusion, blackcurrant juice, citric acid.",
+    nutrition: nut(41, "9.9g", "9.5g") },
+  { slug: "ginger-fire-kick", name: "Ginger Fire Kick", canLabel: "GINGER FIRE", kicker: "Botanicals", color: "#ff9a1f", fruit: "ginger", art: "can",
+    collections: ["botanicals"], badge: "New", variants: CANS,
+    short: "Fiery fresh ginger with chili warmth. Brave folks only.",
+    desc: "Twice the fresh root ginger of a regular ginger beer, a little chili and a lot of lemon. It bites back, in the best way. Excellent with ice and absolutely nothing else.",
+    notes: ["Fresh root ginger", "Bird's eye chili", "Lemon"],
+    ingredients: "Sparkling spring water, cane sugar, fresh ginger juice (4%), lemon juice, chili extract, citric acid.",
+    nutrition: nut(36, "8.8g", "8.4g") },
+  { slug: "variety-party-pack", name: "Variety Party Pack", canLabel: "VARIETY", kicker: "Variety Packs", color: "#5bb8ff", fruit: "star", art: "pack", mix: ["blood-orange-bounce", "hibiscus-berry-pop", "cucumber-mint-chill"],
+    collections: ["variety-packs"], badge: "Best value",
+    variants: [{ label: "12 cans", note: "2 of each flavor", price: 25 }, { label: "24 cans", note: "4 of each flavor", price: 46 }],
+    short: "All six flavors in one box. Settle the argument.",
+    desc: "Can't pick? Don't. The party pack has every flavor we make, packed in a plastic-free box that's good for at least one fort afterwards.",
+    notes: ["All 6 flavors", "Plastic-free box", "Great for sharing"],
+    ingredients: "Contains one or more of each flavor — see each flavor page for full ingredients.",
+    nutrition: nut("22–41", "5.2–9.9g", "5.0–9.5g") },
+  { slug: "citrus-trio-pack", name: "Citrus Trio Pack", canLabel: "CITRUS TRIO", kicker: "Variety Packs", color: "#ffb347", fruit: "orange", art: "pack", mix: ["yuzu-lemon-zing", "blood-orange-bounce", "ginger-fire-kick"],
+    collections: ["variety-packs"],
+    variants: [{ label: "12 cans", note: "4 of each flavor", price: 24 }],
+    short: "Blood orange, yuzu lemon and ginger fire together.",
+    desc: "Our three sunniest sodas in one box. Sharp, juicy and fiery — a full citrus tour for the brightest days.",
+    notes: ["Blood orange", "Yuzu lemon", "Ginger fire"],
+    ingredients: "Contains Blood Orange Bounce, Yuzu Lemon Zing and Ginger Fire Kick — see each page for full ingredients.",
+    nutrition: nut("31–38", "7.5–9.1g", "7.1–8.6g") },
+  { slug: "canvas-tote", name: "Big Fizz Tote", canLabel: "TOTE", kicker: "Merch", color: "#ffcf33", fruit: "star", art: "tote",
+    collections: ["merch"], variants: [{ label: "One size", note: "Organic cotton", price: 18 }],
+    short: "Heavy organic cotton. Holds a 12-pack, easily.",
+    desc: "A heavyweight organic cotton tote, screen printed by hand in two colors. Tested with a 12-pack, three lemons and a baguette.",
+    notes: ["Organic cotton", "38 × 42 cm", "Hand screen-printed"],
+    ingredients: "100% organic cotton canvas, water-based inks.", nutrition: null },
+  { slug: "sticker-sheet", name: "Sticker Sheet", canLabel: "STICKERS", kicker: "Merch", color: "#ff4fa0", fruit: "star", art: "stickers",
+    collections: ["merch"], variants: [{ label: "One sheet", note: "8 stickers", price: 5 }],
+    short: "Eight glossy, waterproof flavor stickers.",
+    desc: "Eight vinyl stickers, one for every mood. Waterproof and dishwasher-safe for your water bottle, laptop or fridge door.",
+    notes: ["Waterproof vinyl", "8 designs", "A5 sheet"],
+    ingredients: "Gloss-laminated vinyl.", nutrition: null },
+  { slug: "enamel-mug", name: "Enamel Camp Mug", canLabel: "MUG", kicker: "Merch", color: "#36d399", fruit: "star", art: "mug",
+    collections: ["merch"], variants: [{ label: "350 ml", note: "Speckled enamel", price: 16 }],
+    short: "Speckled enamel, for soda-over-ice anywhere.",
+    desc: "A speckled enamel camp mug with our bottle-cap logo. Hand-wash, campfire friendly, and the right size for a can poured over ice.",
+    notes: ["350 ml", "Enamel on steel", "Hand-wash"],
+    ingredients: "Enamel-coated steel, stainless rim.", nutrition: null },
+];
+const COLLECTIONS = [
+  { slug: "fruit-fizz", name: "Fruit Fizz", color: "#ff6a3d", fruit: "orange", blurb: "Big, juicy, pressed-fruit sodas with real juice in every can." },
+  { slug: "botanicals", name: "Botanicals", color: "#36d399", fruit: "mint", blurb: "Flowers, roots and herbs — softer sweetness, more character." },
+  { slug: "variety-packs", name: "Variety Packs", color: "#5bb8ff", fruit: "grape", blurb: "Mixed boxes for parties, fridges and the indecisive." },
+  { slug: "merch", name: "Merch", color: "#ffcf33", fruit: "star", blurb: "Totes, mugs and stickers for the Fizzwick faithful." },
+];
+const RECIPES = [
+  { slug: "sunset-spritz", name: "Sunset Spritz", color: "#ff6a3d", product: "blood-orange-bounce", garnish: "orange", time: "3 min", level: "Easy", serves: "1",
+    blurb: "A zero-proof aperitivo with bitter edges and a burnt orange glow.",
+    ingredients: ["1 can Blood Orange Bounce, chilled", "25 ml non-alcoholic bitter aperitif", "Big handful of ice", "1 orange wheel", "1 green olive (trust us)"],
+    steps: ["Fill a large wine glass with ice right to the top.", "Pour in the bitter aperitif, then top slowly with Blood Orange Bounce.", "Stir once — just once — to keep the fizz.", "Garnish with an orange wheel and a skewered olive."] },
+  { slug: "yuzu-highball", name: "Yuzu Highball", color: "#ffcf33", product: "yuzu-lemon-zing", garnish: "lemon", time: "2 min", level: "Easy", serves: "1",
+    blurb: "Tall, crisp and very cold. The ultimate porch drink.",
+    ingredients: ["1 can Yuzu Lemon Zing", "Clear ice spear or large cubes", "2 thin cucumber ribbons", "Lemon peel twist"],
+    steps: ["Chill a tall highball glass in the freezer for 10 minutes.", "Line the glass with cucumber ribbons, then add ice.", "Pour Yuzu Lemon Zing down a bar spoon to keep bubbles tight.", "Express the lemon peel over the top and drop it in."] },
+  { slug: "pink-float", name: "Pink Cloud Float", color: "#ff4fa0", product: "hibiscus-berry-pop", garnish: "hibiscus", time: "4 min", level: "Easy", serves: "2",
+    blurb: "Vanilla ice cream, fizzy hibiscus and a very happy foam head.",
+    ingredients: ["1 can Hibiscus Berry Pop", "2 scoops vanilla ice cream", "Handful of fresh raspberries", "Sprinkles (optional, encouraged)"],
+    steps: ["Drop raspberries into two chilled glasses and muddle lightly.", "Add a scoop of ice cream to each glass.", "Pour Hibiscus Berry Pop slowly over the ice cream — it will foam!", "Top with sprinkles and serve with a long spoon and a straw."] },
+  { slug: "garden-cooler", name: "Garden Cooler", color: "#36d399", product: "cucumber-mint-chill", garnish: "mint", time: "5 min", level: "Easy", serves: "4",
+    blurb: "A jug for sharing, loaded with herbs, citrus and crushed ice.",
+    ingredients: ["3 cans Cucumber Mint Chill", "1 lime, sliced", "Big bunch of mint", "½ cucumber, thinly sliced", "Crushed ice"],
+    steps: ["Clap the mint between your hands to wake it up and drop it in a jug.", "Add lime and cucumber slices with a little crushed ice and press gently.", "Top with Cucumber Mint Chill just before serving.", "Pour over more crushed ice in short glasses."] },
+  { slug: "fire-mule", name: "Fire Mule", color: "#ff9a1f", product: "ginger-fire-kick", garnish: "lime", time: "3 min", level: "Medium", serves: "1",
+    blurb: "A spicy, limey, zero-proof mule served in a frosty mug.",
+    ingredients: ["1 can Ginger Fire Kick", "15 ml fresh lime juice", "Crushed ice", "Lime wedge and a sprig of mint", "Pinch of chili salt for the rim"],
+    steps: ["Run a lime wedge round the rim of a mug and dip it in chili salt.", "Fill with crushed ice and add the lime juice.", "Top with Ginger Fire Kick and stir gently.", "Garnish with lime and mint. Serve immediately."] },
+  { slug: "grape-tea-fizz", name: "Grape Tea Fizz", color: "#9b6bff", product: "concord-grape-groove", garnish: "grape", time: "10 min", level: "Medium", serves: "2",
+    blurb: "Cold-brew black tea, frozen grapes and a deep purple fizz.",
+    ingredients: ["1 can Concord Grape Groove", "120 ml cold-brew black tea", "Handful of frozen grapes", "Squeeze of lemon", "Thyme sprig"],
+    steps: ["Freeze grapes for at least an hour (or overnight).", "Divide the cold-brew tea and lemon between two glasses.", "Add frozen grapes instead of ice.", "Top with Concord Grape Groove and finish with thyme."] },
+];
+const STOCK_TYPES = { Cafe: "#ff6a3d", Grocer: "#36d399", Bar: "#9b6bff", Deli: "#ffcf33" };
+const STOCKISTS = [
+  { name: "Little Kettle Coffee", type: "Cafe", area: "Old Town", addr: "3 Bell Street", hours: "7am–5pm daily", x: 214, y: 168 },
+  { name: "The Pantry Co-op", type: "Grocer", area: "Northside", addr: "88 Upper Mill Road", hours: "8am–9pm daily", x: 150, y: 62 },
+  { name: "Harbour Lights Bar", type: "Bar", area: "Harbour", addr: "Pier 2, Quayside", hours: "4pm–late, Tue–Sun", x: 452, y: 318 },
+  { name: "Nonna's Deli", type: "Deli", area: "Old Town", addr: "21 Market Row", hours: "9am–6pm, Mon–Sat", x: 262, y: 196 },
+  { name: "Greenhouse Grocers", type: "Grocer", area: "Eastgate", addr: "5 Orchard Parade", hours: "8am–8pm daily", x: 506, y: 112 },
+  { name: "Bun & Bean", type: "Cafe", area: "Riverside", addr: "Unit 7, Ferry Steps", hours: "8am–4pm daily", x: 318, y: 244 },
+  { name: "The Tin Roof", type: "Bar", area: "Eastgate", addr: "40 Foundry Lane", hours: "5pm–midnight, Wed–Sun", x: 460, y: 160 },
+  { name: "Corner Larder", type: "Deli", area: "Northside", addr: "2 Chapel Corner", hours: "8am–7pm daily", x: 86, y: 126 },
+  { name: "Seaglass Café", type: "Cafe", area: "Harbour", addr: "Lighthouse Walk", hours: "9am–5pm daily", x: 542, y: 350 },
+  { name: "Wholesome Market", type: "Grocer", area: "Southbank", addr: "17 Willow Road", hours: "7am–10pm daily", x: 178, y: 342 },
+  { name: "Pickle & Rye", type: "Deli", area: "Eastgate", addr: "9 Tannery Row", hours: "8am–6pm, Mon–Sat", x: 388, y: 92 },
+  { name: "Fizzwick Tap Room", type: "Bar", area: "Riverside", addr: "Tinplate Yard, 18 Wharf Lane", hours: "12pm–10pm, Thu–Sun", x: 372, y: 222, home: true },
+];
+const FAQS = [
+  { cat: "Orders", q: "How do I change or cancel my order?", a: "Email us within 2 hours of ordering with your order number and we'll change or cancel it before it's packed. After that, it's probably already on a truck — but you can still return it." },
+  { cat: "Orders", q: "Do you have a discount code?", a: `New here? Use <b>${BRAND.promo.code}</b> at checkout for ${BRAND.promo.pct}% off your first order. Subscribers to our newsletter get early access to limited flavors, too.` },
+  { cat: "Orders", q: "Can I send a pack as a gift?", a: "Yes! Add a gift note in the order notes at checkout and enter your friend's address as the delivery address. We never put prices in the box." },
+  { cat: "Delivery", q: "How much is delivery?", a: `Standard delivery is ${money(DELIVERY[0].price)} and free on orders over ${money(BRAND.freeShipping)}. Express next-day delivery is ${money(DELIVERY[1].price)}, and collecting from our Yard is always free. See the <a href="#/delivery">delivery page</a> for details.` },
+  { cat: "Delivery", q: "My cans arrived dented. What now?", a: "Sorry! Snap a photo and email it to us. We'll send replacements straight away — no need to return dented cans (they're still perfectly drinkable)." },
+  { cat: "Drinks", q: "How much sugar is in a can?", a: "Between 5g and 9.5g per 330ml can — roughly a third of a typical soda. We use a little cane sugar plus real juice, and never sweeteners." },
+  { cat: "Drinks", q: "Are your sodas vegan and gluten-free?", a: "Every flavor is vegan and gluten-free, with no artificial colors, flavors or preservatives." },
+  { cat: "Drinks", q: "Do they contain caffeine?", a: "Only Concord Grape Groove, which has a little black tea (about 12mg per can — less than a third of a cup of tea). Everything else is caffeine-free." },
+  { cat: "Drinks", q: "How long do they keep?", a: "Unopened cans are best within 12 months — check the date on the base. Once opened, keep in the fridge and drink within a day for the best fizz." },
+  { cat: "Wholesale", q: "Can my shop or café stock Fizzwick?", a: "We'd love that. Our minimum order is 5 cases and we deliver locally for free. Apply on the <a href=\"#/wholesale\">wholesale page</a> and we'll reply within 2 working days." },
+];
+const LEGAL = {
+  privacy: { title: "Privacy Policy", body: [
+    ["Who we are", `${BRAND.name} ("we", "us") makes and sells sparkling soda from ${BRAND.address}. You can reach us at ${BRAND.email}.`],
+    ["What we collect", "When you order, we collect your name, email address, delivery address, phone number (optional) and order details. When you contact us or apply for wholesale, we collect what you send us. We do not store full payment card numbers — payments are handled by our payment provider."],
+    ["How we use it", "To process and deliver your order, reply to messages, prevent fraud, and — only if you opt in — send our newsletter. We never sell your data."],
+    ["Storage on your device", "This website keeps your bag, your cookie choice and recent order receipts in your browser's local storage so they survive a refresh. Nothing in local storage is sent to us. Clear your browser data to remove it."],
+    ["How long we keep it", "Order records are kept for 6 years for tax purposes. Messages and wholesale applications are deleted after 2 years of inactivity. Newsletter data is kept until you unsubscribe."],
+    ["Your rights", "You can ask to see, correct, export or delete the personal data we hold about you, or object to how we use it. Email us and we'll respond within 30 days."],
+  ]},
+  terms: { title: "Terms of Sale", body: [
+    ["About these terms", `These terms apply to orders placed on this website with ${BRAND.name}. By placing an order you agree to them.`],
+    ["Orders and pricing", "All prices include applicable sales taxes. An order is accepted when we send a dispatch confirmation. If we've made an obvious pricing error, we'll contact you before dispatching."],
+    ["Payment", "Payment is taken when your order is placed. We accept major debit and credit cards."],
+    ["Delivery", "Delivery times are estimates. Risk passes to you when the goods are delivered. See our delivery page for current options and prices."],
+    ["Promotions", `Discount codes are single-use per customer, cannot be combined and cannot be exchanged for cash.`],
+    ["Liability", "Nothing in these terms limits liability that cannot legally be limited. Otherwise, our liability is limited to the price of the products you ordered."],
+  ]},
+  returns: { title: "Returns & Refunds", body: [
+    ["Changed your mind?", "Unopened cans and unused merch can be returned within 30 days of delivery for a full refund of the item price. Just email us first so we can send you a returns label."],
+    ["Something wrong?", "If anything arrives damaged, leaking or not as described, tell us within 14 days and we'll replace it or refund you in full — including delivery."],
+    ["Refund timing", "Refunds are made to your original payment method within 5 working days of us receiving the return."],
+    ["What we can't take back", "Opened cans (for food-safety reasons), unless the product is faulty."],
+  ]},
+  cookies: { title: "Cookies & Storage", body: [
+    ["Short version", "We don't use advertising or tracking cookies on this site."],
+    ["What we store", "We use your browser's local storage for three things: the contents of your bag, whether you've dismissed the cookie notice, and receipts for orders you've placed on this device."],
+    ["Managing it", "You can clear all of it at any time from your browser settings. Your bag will simply be emptied."],
+  ]},
+};
+const LEGAL_UPDATED = "1 November 2026";
+
+/* =====================================================================
+   2. HELPERS & STATE
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const bySlug = s => PRODUCTS.find(p => p.slug === s);
+const INK = "#1d1a16";
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("fw_" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("fw_" + k, JSON.stringify(v)); } catch (e) {} },
+};
+let bag = store.get("bag", []).filter(l => bySlug(l.slug) && bySlug(l.slug).variants[l.v]);
+let promoOn = store.get("promo", false);
+let lastFocus = null;
+
+/* =====================================================================
+   3. ILLUSTRATIONS (inline SVG — no image files needed)
+   ===================================================================== */
+function fruit(kind, x, y, s = 1, rot = 0) {
+  const g = inner => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">${inner}</g>`;
+  if (kind === "orange" || kind === "lemon" || kind === "lime") {
+    const col = { orange: "#ff8a3d", lemon: "#ffe066", lime: "#9fdc4f" }[kind];
+    let seg = "";
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; seg += `<line x1="0" y1="0" x2="${(15 * Math.cos(a)).toFixed(1)}" y2="${(15 * Math.sin(a)).toFixed(1)}"/>`; }
+    return g(`<circle r="22" fill="${col}" stroke="${INK}" stroke-width="3"/><circle r="17.5" fill="#fff6dc" stroke="${INK}" stroke-width="1.5"/><circle r="15.5" fill="${col}" fill-opacity=".8"/><g stroke="#fff6dc" stroke-width="2.4" stroke-linecap="round">${seg}</g><circle r="2.5" fill="#fff6dc"/>`);
+  }
+  if (kind === "hibiscus") {
+    let p = ""; for (let i = 0; i < 5; i++) p += `<ellipse cx="0" cy="-13" rx="10" ry="15" transform="rotate(${i * 72})" fill="#ff4fa0" stroke="${INK}" stroke-width="2.5"/>`;
+    return g(p + `<circle r="6" fill="#ffcf33" stroke="${INK}" stroke-width="2.5"/><line x1="0" y1="0" x2="6" y2="-14" stroke="${INK}" stroke-width="2.5"/><circle cx="6" cy="-15" r="2.5" fill="#ffcf33" stroke="${INK}" stroke-width="1.5"/>`);
+  }
+  if (kind === "cucumber") {
+    let seeds = ""; for (let i = 0; i < 7; i++) { const a = i * Math.PI * 2 / 7; seeds += `<ellipse cx="${(8 * Math.cos(a)).toFixed(1)}" cy="${(8 * Math.sin(a)).toFixed(1)}" rx="2" ry="3.6" transform="rotate(${(i * 360 / 7 + 90).toFixed(0)} ${(8 * Math.cos(a)).toFixed(1)} ${(8 * Math.sin(a)).toFixed(1)})" fill="#fffbe9" stroke="#7cc56a" stroke-width="1"/>`; }
+    return g(`<circle r="22" fill="#1f9d63" stroke="${INK}" stroke-width="3"/><circle r="17.5" fill="#d8f5c6" stroke="${INK}" stroke-width="1.5"/>${seeds}`);
+  }
+  if (kind === "grape") {
+    const pts = [[-10, -8], [2, -10], [13, -6], [-5, 3], [7, 3], [-1, 13], [10, 13], [4, 22]];
+    return g(`<path d="M2 -18 Q4 -28 12 -30" fill="none" stroke="${INK}" stroke-width="3"/><path d="M6 -24 Q18 -36 26 -24 Q16 -18 6 -24Z" fill="#36d399" stroke="${INK}" stroke-width="2.5"/>` + pts.map(([a, b]) => `<circle cx="${a}" cy="${b}" r="8" fill="#9b6bff" stroke="${INK}" stroke-width="2.5"/><circle cx="${a - 2.5}" cy="${b - 2.5}" r="2" fill="#fff" fill-opacity=".6"/>`).join(""));
+  }
+  if (kind === "ginger") {
+    return g(`<path d="M-22 6 C-26 -6 -14 -10 -8 -6 C-6 -18 6 -20 8 -10 C16 -16 26 -8 20 2 C28 8 20 20 10 14 C4 22 -8 22 -10 12 C-18 18 -26 14 -22 6Z" fill="#f2c27b" stroke="${INK}" stroke-width="3"/><path d="M-12 2 Q-4 0 0 6 M6 -4 Q10 2 14 2" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`);
+  }
+  if (kind === "mint") {
+    return g(`<path d="M0 22 C-22 10 -20 -16 0 -24 C20 -16 22 10 0 22Z" fill="#36d399" stroke="${INK}" stroke-width="3"/><path d="M0 20 L0 -18 M0 -4 L-9 -10 M0 6 L9 0 M0 -12 L7 -16" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`);
+  }
+  // star
+  let pts = ""; for (let i = 0; i < 10; i++) { const r = i % 2 ? 10 : 23, a = Math.PI / 5 * i - Math.PI / 2; pts += `${(r * Math.cos(a)).toFixed(1)},${(r * Math.sin(a)).toFixed(1)} `; }
+  return g(`<polygon points="${pts}" fill="#ffcf33" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`);
+}
+const CAN_PATH = "M26 40 Q26 26 40 22 L100 22 Q114 26 114 40 L114 206 Q114 222 98 224 L42 224 Q26 222 26 206 Z";
+function canInner(p) {
+  return `<ellipse cx="70" cy="230" rx="48" ry="7" fill="${INK}" opacity=".2"/>
+  <path d="${CAN_PATH}" fill="${p.color}" stroke="${INK}" stroke-width="4"/>
+  <path d="M26 52 H114 M26 196 H114" stroke="${INK}" stroke-width="2" opacity=".35"/>
+  <path d="M36 22 Q36 10 48 10 L92 10 Q104 10 104 22 Z" fill="#e7e1d4" stroke="${INK}" stroke-width="4"/>
+  <rect x="26" y="72" width="88" height="104" fill="#fffaf0" stroke="${INK}" stroke-width="3"/>
+  <text x="70" y="98" text-anchor="middle" class="svg-display" font-size="20" fill="${INK}">${esc(BRAND.name.toUpperCase())}</text>
+  ${fruit(p.fruit, 70, 130, .9)}
+  <text x="70" y="166" text-anchor="middle" class="svg-body" font-size="${p.canLabel.length > 12 ? 7.5 : 9}" font-weight="700" fill="${INK}" letter-spacing=".4">${esc(p.canLabel)}</text>
+  <path d="${CAN_PATH}" fill="url(#shine)"/>`;
+}
+function canSVG(p) { return `<svg viewBox="0 0 140 240" aria-hidden="true" focusable="false">${canInner(p)}</svg>`; }
+function packSVG(p) {
+  const [a, b, c] = p.mix.map(bySlug);
+  return `<svg viewBox="0 0 300 240" aria-hidden="true" focusable="false">
+    <g transform="rotate(-9 70 120)"><svg x="0" y="12" width="140" height="228" viewBox="0 0 140 240">${canInner(a)}</svg></g>
+    <g transform="rotate(9 230 120)"><svg x="160" y="12" width="140" height="228" viewBox="0 0 140 240">${canInner(c)}</svg></g>
+    <svg x="80" y="0" width="140" height="240" viewBox="0 0 140 240">${canInner(b)}</svg></svg>`;
+}
+function toteSVG() {
+  return `<svg viewBox="0 0 200 240" aria-hidden="true" focusable="false">
+    <path d="M62 70 C62 10 138 10 138 70" fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>
+    <path d="M62 70 C62 22 138 22 138 70" fill="none" stroke="#f3e3c3" stroke-width="5" stroke-linecap="round"/>
+    <path d="M30 70 H170 L180 226 H20 Z" fill="#f7ecd6" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="100" cy="140" r="44" fill="#ff6a3d" stroke="${INK}" stroke-width="4"/>
+    <circle cx="100" cy="140" r="34" fill="none" stroke="${INK}" stroke-width="2" stroke-dasharray="4 5"/>
+    <text x="100" y="151" text-anchor="middle" class="svg-display" font-size="30" fill="${INK}">FIZZ</text>
+    <text x="100" y="206" text-anchor="middle" class="svg-body" font-weight="700" font-size="11" fill="${INK}" letter-spacing="2">${esc(BRAND.name.toUpperCase())} SODA CO.</text></svg>`;
+}
+function stickersSVG() {
+  const cols = PRODUCTS.slice(0, 6);
+  let s = "";
+  cols.forEach((p, i) => { const x = 50 + (i % 3) * 52, y = 60 + Math.floor(i / 3) * 62; s += `<circle cx="${x}" cy="${y}" r="23" fill="${p.color}" stroke="${INK}" stroke-width="3"/>${fruit(p.fruit, x, y, .62)}`; });
+  return `<svg viewBox="0 0 200 240" aria-hidden="true" focusable="false">
+    <rect x="18" y="20" width="164" height="210" rx="8" fill="#fffdf7" stroke="${INK}" stroke-width="4" transform="rotate(-4 100 125)"/>
+    <g transform="rotate(-4 100 125)">${s}
+    <rect x="34" y="172" width="132" height="34" rx="17" fill="#ffcf33" stroke="${INK}" stroke-width="3"/>
+    <text x="100" y="196" text-anchor="middle" class="svg-display" font-size="20" fill="${INK}">STAY FIZZY</text></g></svg>`;
+}
+function mugSVG() {
+  let speck = ""; for (let i = 0; i < 30; i++) speck += `<circle cx="${(44 + ((i * 37) % 104)).toFixed(0)}" cy="${(80 + ((i * 53) % 110)).toFixed(0)}" r="1.6" fill="${INK}" opacity=".55"/>`;
+  return `<svg viewBox="0 0 220 240" aria-hidden="true" focusable="false">
+    <ellipse cx="100" cy="214" rx="70" ry="9" fill="${INK}" opacity=".2"/>
+    <path d="M152 92 C196 92 196 172 152 172" fill="none" stroke="${INK}" stroke-width="16"/>
+    <path d="M152 92 C188 92 188 172 152 172" fill="none" stroke="#e9f6ee" stroke-width="8"/>
+    <path d="M36 66 H164 V190 Q164 212 140 212 H60 Q36 212 36 190 Z" fill="#e9f6ee" stroke="${INK}" stroke-width="4"/>
+    ${speck}
+    <ellipse cx="100" cy="66" rx="64" ry="12" fill="#cfd8d2" stroke="${INK}" stroke-width="4"/>
+    <circle cx="100" cy="138" r="32" fill="#36d399" stroke="${INK}" stroke-width="4"/>
+    <text x="100" y="149" text-anchor="middle" class="svg-display" font-size="30" fill="${INK}">F</text></svg>`;
+}
+function art(p) {
+  if (p.art === "pack") return packSVG(p);
+  if (p.art === "tote") return toteSVG();
+  if (p.art === "stickers") return stickersSVG();
+  if (p.art === "mug") return mugSVG();
+  return canSVG(p);
+}
+function scene(p, rot = -8, label = "") {
+  const f = p.fruit === "star" ? "orange" : p.fruit;
+  const inner = p.art === "can" ? canInner(p) : "";
+  return `<svg viewBox="0 0 300 300" role="img" aria-label="${esc(label || p.name)}">
+    <rect width="300" height="300" fill="${p.color}"/><rect width="300" height="300" fill="url(#dots)"/>
+    ${fruit(f, 52, 58, 1.3, 20)}${fruit(f, 252, 236, 1.5, -30)}${fruit(f, 250, 64, .8, 0)}
+    <circle cx="70" cy="240" r="9" fill="#fff" fill-opacity=".7" stroke="${INK}" stroke-width="2"/><circle cx="92" cy="262" r="5" fill="#fff" fill-opacity=".7" stroke="${INK}" stroke-width="2"/><circle cx="230" cy="130" r="6" fill="#fff" fill-opacity=".7" stroke="${INK}" stroke-width="2"/>
+    <g transform="rotate(${rot} 150 150)">${inner ? `<svg x="85" y="28" width="130" height="244" viewBox="0 0 140 240">${inner}</svg>` : `<svg x="40" y="40" width="220" height="220" viewBox="0 0 220 240">${art(p).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>`}</g></svg>`;
+}
+function glassSVG(r, opts = {}) {
+  const ink = INK, c = r.color;
+  let bubbles = ""; for (let i = 0; i < 9; i++) bubbles += `<circle cx="${(122 + (i * 23) % 60)}" cy="${(150 + (i * 37) % 80)}" r="${2 + (i % 3)}" fill="#fff" fill-opacity=".75"/>`;
+  return `<svg viewBox="0 0 300 240" role="img" aria-label="${esc(r.name)} in a glass">
+    <rect width="300" height="240" fill="${c}"/><rect width="300" height="240" fill="url(#stripes)"/>
+    <ellipse cx="150" cy="226" rx="72" ry="8" fill="${ink}" opacity=".25"/>
+    <path d="M100 40 L200 40 L190 222 L110 222 Z" fill="#fffdf7" fill-opacity=".45" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M103 92 L197 92 L190 218 L110 218 Z" fill="${c}" stroke="${ink}" stroke-width="2"/>
+    <path d="M103 92 L197 92 L190 218 L110 218 Z" fill="#fff" fill-opacity=".18"/>
+    <rect x="114" y="98" width="30" height="28" rx="5" transform="rotate(-14 129 112)" fill="#fff" fill-opacity=".65" stroke="${ink}" stroke-width="2.5"/>
+    <rect x="150" y="104" width="30" height="28" rx="5" transform="rotate(12 165 118)" fill="#fff" fill-opacity=".65" stroke="${ink}" stroke-width="2.5"/>
+    <rect x="130" y="136" width="28" height="26" rx="5" transform="rotate(4 144 149)" fill="#fff" fill-opacity=".55" stroke="${ink}" stroke-width="2.5"/>
+    ${bubbles}
+    <path d="M168 20 L150 160" stroke="${ink}" stroke-width="9" stroke-linecap="round"/><path d="M168 20 L150 160" stroke="#fffaf0" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 8"/>
+    ${fruit(r.garnish, 104, 50, 1.25, -15)}
+    ${opts.bare ? "" : fruit(r.garnish, 248, 196, 1, 30) + fruit(r.garnish, 46, 190, .8, 10)}</svg>`;
+}
+function logoSVG() {
+  let teeth = ""; for (let i = 0; i < 21; i++) { const a = i * Math.PI * 2 / 21, a2 = a + Math.PI / 21; teeth += `${(30 + 28 * Math.cos(a)).toFixed(1)},${(30 + 28 * Math.sin(a)).toFixed(1)} ${(30 + 23 * Math.cos(a2)).toFixed(1)},${(30 + 23 * Math.sin(a2)).toFixed(1)} `; }
+  return `<svg viewBox="0 0 60 60" aria-hidden="true" focusable="false"><polygon points="${teeth}" fill="#ff6a3d" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><circle cx="30" cy="30" r="16" fill="#ffcf33" stroke="${INK}" stroke-width="3"/><text x="30" y="38" text-anchor="middle" class="svg-display" font-size="22" fill="${INK}">${esc(BRAND.name[0])}</text></svg>`;
+}
+function burstSVG(fill) {
+  let pts = ""; for (let i = 0; i < 28; i++) { const r = i % 2 ? 40 : 50, a = Math.PI / 14 * i; pts += `${(50 + r * Math.cos(a)).toFixed(1)},${(50 + r * Math.sin(a)).toFixed(1)} `; }
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${pts}" fill="${fill}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+}
+function mapSVG() {
+  const road = d => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fffaf0" stroke-width="8" stroke-linecap="round"/>`;
+  const lbl = (x, y, t, r = 0) => `<text x="${x}" y="${y}" transform="rotate(${r} ${x} ${y})" text-anchor="middle" class="svg-display" font-size="17" fill="${INK}" opacity=".55" letter-spacing="1.5">${t}</text>`;
+  const pins = STOCKISTS.map((s, i) => `<g class="pin" data-pin="${i}" tabindex="0" role="button" aria-label="${esc(s.name)}, ${esc(s.area)}" transform="translate(${s.x} ${s.y})">
+      <g class="pin-body"><path d="M0 0 C-4 -10 -14 -14 -14 -26 A14 14 0 1 1 14 -26 C14 -14 4 -10 0 0Z" fill="${s.home ? "#ff4fa0" : STOCK_TYPES[s.type]}" stroke="${INK}" stroke-width="2.5"/>
+      <text x="0" y="-21.5" text-anchor="middle" class="svg-body" font-weight="700" font-size="11" fill="${INK}">${s.home ? "★" : i + 1}</text></g></g>`).join("");
+  return `<svg viewBox="0 0 600 400" role="group" aria-label="Map of ${esc(BRAND.city)} showing stockists">
+    <rect width="600" height="400" fill="#efe3c6"/>
+    <g stroke="rgba(70,95,140,.16)" stroke-width="1">${Array.from({ length: 25 }, (_, i) => `<line x1="${i * 25}" y1="0" x2="${i * 25}" y2="400"/>`).join("")}${Array.from({ length: 17 }, (_, i) => `<line x1="0" y1="${i * 25}" x2="600" y2="${i * 25}"/>`).join("")}</g>
+    <path d="M600 280 C540 290 500 300 470 340 C450 370 460 400 460 400 L600 400Z" fill="#8fcbe6" stroke="${INK}" stroke-width="3"/>
+    <path d="M-10 268 C80 230 180 300 290 262 S470 188 610 214 L610 246 C480 222 400 300 292 296 S90 270 -10 302Z" fill="#a9d6ea" stroke="${INK}" stroke-width="3"/>
+    <path d="M60 180 C40 150 80 130 110 150 C140 140 150 180 120 196 C100 210 70 205 60 180Z" fill="#bfe3a4" stroke="${INK}" stroke-width="2.5"/>
+    <path d="M520 40 C500 20 560 10 578 34 C596 60 560 80 540 70 C524 64 530 52 520 40Z" fill="#bfe3a4" stroke="${INK}" stroke-width="2.5"/>
+    <path d="M230 330 C220 312 260 306 274 322 C288 340 262 356 246 350 C236 346 236 340 230 330Z" fill="#bfe3a4" stroke="${INK}" stroke-width="2.5"/>
+    ${road("M-10 100 C120 110 300 80 610 130")}${road("M200 -10 C210 100 240 200 260 410")}${road("M420 -10 C430 100 400 220 420 410")}${road("M40 410 C120 330 140 260 200 200")}
+    <path d="M300 262 L300 296" stroke="${INK}" stroke-width="12"/><path d="M300 262 L300 296" stroke="#d9c79e" stroke-width="7"/>
+    ${lbl(110, 46, "NORTHSIDE")}${lbl(300, 150, "OLD TOWN")}${lbl(510, 92, "EASTGATE")}${lbl(140, 382, "SOUTHBANK")}${lbl(530, 300, "HARBOUR", -8)}${lbl(160, 272, "RIVER MELLOW", 6)}
+    <g transform="translate(560 368)"><circle r="16" fill="#fffaf0" stroke="${INK}" stroke-width="2.5"/><path d="M0 -12 L5 2 L0 0 L-5 2Z" fill="${INK}"/><text y="10" text-anchor="middle" class="svg-body" font-weight="700" font-size="8">N</text></g>
+    ${pins}</svg>`;
+}
+
+/* =====================================================================
+   4. SHARED UI PARTS
+   ===================================================================== */
+function productCard(p) {
+  const from = p.variants[0].price;
+  return `<article class="pcard card hover" style="--c:${p.color}">
+    <a class="pcard-media" href="#/product/${p.slug}" tabindex="-1" aria-hidden="true">${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ""}${art(p)}</a>
+    <div class="pcard-body">
+      <p class="kicker">${esc(p.kicker)}</p>
+      <h3><a href="#/product/${p.slug}">${esc(p.name)}</a></h3>
+      <p class="muted">${esc(p.short)}</p>
+      <div class="pcard-foot"><span class="price">${p.variants.length > 1 ? '<small style="font-size:.6em">FROM </small>' : ""}${money(from)}</span>
+      <button class="btn btn-sm" data-add="${p.slug}" data-v="0" aria-label="Add ${esc(p.name)} (${esc(p.variants[0].label)}) to bag">Add +</button></div>
+    </div></article>`;
+}
+function recipeCard(r) {
+  return `<a class="rcard card hover" href="#/recipe/${r.slug}" style="--c:${r.color}">
+    <div class="rc-media">${glassSVG(r)}</div>
+    <div class="rc-body"><div class="meta"><span>${r.time}</span><span>${r.level}</span><span>Serves ${r.serves}</span></div>
+    <h3 style="margin:.6rem 0 .3rem">${esc(r.name)}</h3><p class="muted" style="margin:0">${esc(r.blurb)}</p></div></a>`;
+}
+function crumbs(items) {
+  return `<nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="#/">Home</a></li>${items.map(([t, h]) => `<li>${h ? `<a href="${h}">${esc(t)}</a>` : `<span aria-current="page">${esc(t)}</span>`}</li>`).join("")}</ol></nav>`;
+}
+function pageHead(title, lede, crumbItems, color) {
+  return `<section class="page-head" ${color ? `style="--c:${color}"` : ""}><div class="wrap">${crumbs(crumbItems || [[title.replace(/<[^>]+>/g, "")]])}<h1>${title}</h1>${lede ? `<p class="lede">${lede}</p>` : ""}</div></section>`;
+}
+function ctaBand(title, text, href, label, color = "#ffcf33") {
+  return `<section class="section" style="padding-top:0"><div class="wrap"><div class="card pad cta-band" style="--c:${color}"><div><h2>${title}</h2><p style="margin:.6rem 0 0;font-weight:500">${text}</p></div><a class="btn btn-ink" href="${href}">${label} →</a></div></div></section>`;
+}
+function qtyControl(key, n, sm) {
+  return `<div class="qty${sm ? " sm" : ""}" role="group" aria-label="Quantity"><button type="button" data-qty="${key}" data-d="-1" aria-label="Decrease quantity">−</button><output aria-live="polite">${n}</output><button type="button" data-qty="${key}" data-d="1" aria-label="Increase quantity">+</button></div>`;
+}
+
+/* =====================================================================
+   5. BAG LOGIC
+   ===================================================================== */
+const lineKey = l => l.slug + "|" + l.v;
+function saveBag() { store.set("bag", bag); renderBag(); }
+function addToBag(slug, v = 0, qty = 1) {
+  const p = bySlug(slug); if (!p || !p.variants[v]) return;
+  const ex = bag.find(l => l.slug === slug && l.v === v);
+  if (ex) ex.qty = Math.min(99, ex.qty + qty); else bag.push({ slug, v, qty });
+  saveBag();
+  const cnt = $("#bagCount"); cnt.classList.remove("bump"); void cnt.offsetWidth; cnt.classList.add("bump");
+  toast(`Added ${qty} × ${p.name} (${p.variants[v].label})`);
+}
+function setQty(key, d) {
+  const l = bag.find(x => lineKey(x) === key); if (!l) return;
+  l.qty += d; if (l.qty <= 0) bag = bag.filter(x => x !== l); else l.qty = Math.min(99, l.qty);
+  saveBag();
+}
+function removeLine(key) { bag = bag.filter(x => lineKey(x) !== key); saveBag(); }
+function calc(methodId = "standard") {
+  const lines = bag.map(l => { const p = bySlug(l.slug), vr = p.variants[l.v]; return { ...l, p, vr, total: vr.price * l.qty }; });
+  const count = lines.reduce((a, l) => a + l.qty, 0);
+  const subtotal = lines.reduce((a, l) => a + l.total, 0);
+  const discount = promoOn ? Math.round(subtotal * BRAND.promo.pct) / 100 : 0;
+  const m = DELIVERY.find(d => d.id === methodId) || DELIVERY[0];
+  const after = subtotal - discount;
+  const shipping = !lines.length ? 0 : (m.freeOver && after >= m.freeOver ? 0 : m.price);
+  return { lines, count, subtotal, discount, shipping, total: Math.max(0, after + shipping), method: m, toFree: Math.max(0, BRAND.freeShipping - after) };
+}
+function lineHTML(l, editable = true) {
+  const key = lineKey(l);
+  return `<div class="line" style="--c:${l.p.color}">
+    <a class="line-thumb" href="#/product/${l.p.slug}" aria-hidden="true" tabindex="-1">${art(l.p)}</a>
+    <div><h4><a href="#/product/${l.p.slug}">${esc(l.p.name)}</a></h4><p class="v">${esc(l.vr.label)} · ${money(l.vr.price)}</p>
+    ${editable ? `<div style="display:flex;gap:.8rem;align-items:center">${qtyControl(key, l.qty, true)}<button class="link-btn" data-remove="${key}">Remove<span class="sr"> ${esc(l.p.name)}</span></button></div>` : `<p class="v" style="margin:0">Qty ${l.qty}</p>`}</div>
+    <div class="lp">${money(l.total)}</div></div>`;
+}
+function shipMeter(t) {
+  const pct = Math.min(100, 100 - (t.toFree / BRAND.freeShipping) * 100);
+  return `<div class="ship-meter">${t.toFree > 0 ? `You're <b>${money(t.toFree)}</b> away from free standard delivery.` : `<b>Woohoo — free standard delivery unlocked!</b>`}<div class="meter" role="progressbar" aria-label="Progress to free delivery" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><i style="width:${pct}%"></i></div></div>`;
+}
+function emptyBag() {
+  return `<div class="empty"><svg viewBox="0 0 140 240" aria-hidden="true"><path d="${CAN_PATH}" fill="#fffaf0" stroke="${INK}" stroke-width="4" stroke-dasharray="10 8"/></svg><h3>Your bag is empty</h3><p class="muted">Nothing fizzing here yet.</p><a class="btn" href="#/shop" data-close-bag>Shop flavors</a></div>`;
+}
+function renderBag() {
+  const t = calc();
+  const c = $("#bagCount"); c.textContent = t.count; c.dataset.n = t.count;
+  $("#bagBtn").setAttribute("aria-label", `Open bag, ${t.count} item${t.count === 1 ? "" : "s"}`);
+  $("#drawerBody").innerHTML = t.lines.length ? shipMeter(t) + t.lines.map(l => lineHTML(l)).join("") : emptyBag();
+  $("#drawerFoot").innerHTML = t.lines.length ? `<div class="totals"><div><span>Subtotal</span><b>${money(t.subtotal)}</b></div>${t.discount ? `<div><span>${BRAND.promo.code} (−${BRAND.promo.pct}%)</span><b>−${money(t.discount)}</b></div>` : ""}<div class="muted"><span>Delivery</span><span>Calculated at checkout</span></div></div>
+    <a class="btn btn-block" href="#/checkout" data-close-bag>Checkout · ${money(t.subtotal - t.discount)}</a>
+    <a class="btn btn-ghost btn-block btn-sm" href="#/bag" data-close-bag style="margin-top:.6rem">View bag</a>` : "";
+  if (location.hash.startsWith("#/bag") || location.hash.startsWith("#/checkout")) refreshPageBag();
+}
+let refreshPageBag = () => {};
+function openBag() {
+  lastFocus = document.activeElement;
+  const d = $("#drawer"); d.inert = false; d.setAttribute("aria-hidden", "false"); d.classList.add("on"); $("#scrim").classList.add("on");
+  document.body.style.overflow = "hidden";
+  setTimeout(() => $("[data-close-bag].icon-btn", d).focus(), 50);
+}
+function closeBag(restore = true) {
+  const d = $("#drawer"); if (!d.classList.contains("on")) return;
+  d.classList.remove("on"); $("#scrim").classList.remove("on"); d.setAttribute("aria-hidden", "true"); d.inert = true;
+  document.body.style.overflow = "";
+  if (restore && lastFocus && document.contains(lastFocus)) lastFocus.focus();
+}
+let toastT;
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2600); }
+
+/* =====================================================================
+   6. PAGES
+   ===================================================================== */
+const flavors = PRODUCTS.filter(p => p.art === "can");
+
+function home() {
+  const fan = [flavors[0], flavors[2], flavors[3], flavors[5]];
+  const caps = ["first sip, 2019", "pink o'clock", "garden party", "brand new!"];
+  const marq = flavors.map(p => `<span style="--c:${p.color}"><i></i>${esc(p.name)}</span>`).join("");
+  return { title: `${BRAND.name} — ${BRAND.tagline}`, html: `
+  <section class="hero"><div class="wrap hero-grid">
+    <div>
+      <p class="kicker">${esc(BRAND.tagline)} · made in ${esc(BRAND.city)}</p>
+      <h1><span class="row">Soda that</span><span class="row"><span class="tilt">talks</span> back.</span></h1>
+      <p class="lede">Real fruit, whole botanicals and a third of the sugar. Six loud flavors, canned in small batches at our yard by the river.</p>
+      <div class="hero-ctas"><a class="btn" href="#/shop">Shop all flavors →</a><a class="btn btn-ghost" href="#/stockists">Find a stockist</a></div>
+      <ul class="hero-facts"><li>Real juice</li><li>≤9.5g sugar a can</li><li>No sweeteners</li><li>Vegan</li></ul>
+    </div>
+    <div class="fan">
+      ${fan.map((p, i) => `<a class="polaroid" href="#/product/${p.slug}" aria-label="${esc(p.name)}"><span class="tape" aria-hidden="true"></span>${scene(p, [-6, 5, -10, 8][i], p.name)}<figcaption>${caps[i]}</figcaption></a>`).join("")}
+      <div class="sticker round" aria-hidden="true"><span>Real<br>fruit<br>inside</span></div>
+      <div class="sticker burst" aria-hidden="true">${burstSVG("#ffcf33")}<span>New!<br>Ginger<br>fire</span></div>
+      <div class="sticker oval" aria-hidden="true">⅓ the sugar</div>
+    </div>
+  </div></section>
+  <div class="marquee" aria-hidden="true"><div class="marquee-track">${marq}${marq}</div></div>
+
+  <section class="section"><div class="wrap">
+    <div class="section-head"><div><p class="kicker">The lineup</p><h2>Pick your<br>flavor</h2></div><a class="btn btn-ghost" href="#/shop">See everything →</a></div>
+    <div class="grid g3">${flavors.map(productCard).join("")}</div>
+  </div></section>
+
+  <section class="section" style="padding-top:0"><div class="wrap">
+    <div class="section-head"><div><p class="kicker">Collections</p><h2>Shop by mood</h2></div></div>
+    <div class="grid g4">${COLLECTIONS.map(c => `<a class="tile card hover" href="#/collection/${c.slug}" style="--c:${c.color}"><svg class="tile-art" viewBox="0 0 100 100" aria-hidden="true">${fruit(c.fruit, 50, 50, 1.9, 15)}</svg><h3>${esc(c.name)}</h3><p>${esc(c.blurb)}</p></a>`).join("")}</div>
+  </div></section>
+
+  <section class="section" style="padding-top:0"><div class="wrap">
+    <div class="section-head"><div><p class="kicker">How we make it</p><h2>Slow soda,<br>fast fizz</h2></div><a class="btn btn-ghost" href="#/story">Our story →</a></div>
+    <div class="grid g3 steps">
+      <div class="card pad step" style="--c:var(--yellow)"><h3>Press real fruit</h3><p>Whole fruit and fresh roots, pressed or steeped the same week they arrive. No flavor "systems", no shortcuts.</p></div>
+      <div class="card pad step" style="--c:var(--pink)"><h3>Sweeten lightly</h3><p>Just enough cane sugar to lift the fruit. Every can sits between 5g and 9.5g of sugar — and never any sweeteners.</p></div>
+      <div class="card pad step" style="--c:var(--green)"><h3>Can it cold</h3><p>We carbonate near freezing for tighter, longer-lasting bubbles, then can in small batches at the Yard.</p></div>
+    </div>
+  </div></section>
+
+  <section class="section" style="padding-top:0"><div class="wrap">
+    <div class="section-head"><div><p class="kicker">Mix it up</p><h2>Recipes</h2></div><a class="btn btn-ghost" href="#/recipes">All recipes →</a></div>
+    <div class="grid g3">${RECIPES.slice(0, 3).map(recipeCard).join("")}</div>
+  </div></section>
+
+  <section class="section" style="padding-top:0"><div class="wrap"><div class="grid g3">
+    ${[["The blood orange one is dangerously good. I buy it by the 24.", "Priya, Northside", "#ff6a3d"], ["Finally a soda my kids and my dad agree on.", "Tom, Harbour", "#36d399"], ["Ginger Fire actually made me yell. Five stars.", "Ayo, Eastgate", "#ff9a1f"]].map(([q, w, c]) => `<figure class="card pad" style="margin:0;--c:${c}"><div aria-hidden="true" style="font-size:1.4rem;margin-bottom:.4rem">★★★★★</div><blockquote class="quote" style="margin:0 0 1rem">“${q}”</blockquote><figcaption><span class="swatch"></span> <b>${w}</b></figcaption></figure>`).join("")}
+  </div></div></section>
+
+  ${ctaBand("Thirsty nearby?", `We're in ${STOCKISTS.length} cafés, delis, grocers and bars around ${esc(BRAND.city)}.`, "#/stockists", "Open the map", "#5bb8ff")}
+  ` };
+}
+
+function shop() {
+  return { title: `Shop all — ${BRAND.name}`, html: `
+    ${pageHead("Shop <span class='hl' style='--c:var(--yellow)'>everything</span>", "Every flavor, pack and piece of merch we make. Free standard delivery over " + money(BRAND.freeShipping) + ".", [["Shop"]])}
+    <section class="wrap" style="padding-bottom:4rem">
+      <div style="display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;align-items:center;margin-bottom:1.6rem">
+        <div class="chips" role="group" aria-label="Filter by collection" id="filters">
+          <button class="chip" aria-pressed="true" data-f="all">All</button>
+          ${COLLECTIONS.map(c => `<button class="chip" aria-pressed="false" data-f="${c.slug}" style="--c:${c.color}"><span class="swatch"></span>${esc(c.name)}</button>`).join("")}
+        </div>
+        <label style="display:flex;align-items:center;gap:.6rem;font-weight:700">Sort
+          <select class="input" id="sort" style="width:auto;box-shadow:none">
+            <option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="az">Name: A–Z</option>
+          </select></label>
+      </div>
+      <p class="muted" id="count" aria-live="polite"></p>
+      <div class="grid g3" id="plist"></div>
+    </section>`,
+    mount() {
+      let f = "all", s = "featured";
+      const draw = () => {
+        let list = PRODUCTS.filter(p => f === "all" || p.collections.includes(f));
+        if (s === "low") list = [...list].sort((a, b) => a.variants[0].price - b.variants[0].price);
+        if (s === "high") list = [...list].sort((a, b) => b.variants[0].price - a.variants[0].price);
+        if (s === "az") list = [...list].sort((a, b) => a.name.localeCompare(b.name));
+        $("#plist").innerHTML = list.map(productCard).join("");
+        $("#count").textContent = `${list.length} product${list.length === 1 ? "" : "s"}`;
+      };
+      $("#filters").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; f = b.dataset.f; $$("#filters .chip").forEach(c => c.setAttribute("aria-pressed", c === b)); draw(); });
+      $("#sort").addEventListener("change", e => { s = e.target.value; draw(); });
+      draw();
+    } };
+}
+
+function collection(slug) {
+  const c = COLLECTIONS.find(x => x.slug === slug); if (!c) return notFound();
+  const list = PRODUCTS.filter(p => p.collections.includes(slug));
+  const others = COLLECTIONS.filter(x => x !== c);
+  return { title: `${c.name} — ${BRAND.name}`, html: `
+    <section class="page-head" style="--c:${c.color}"><div class="wrap">
+      ${crumbs([["Shop", "#/shop"], [c.name]])}
+      <div class="card pad" style="background:var(--c);display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:center;overflow:hidden">
+        <div><p class="kicker">Collection · ${list.length} products</p><h1 style="margin:0">${esc(c.name)}</h1><p class="lede" style="margin:.6rem 0 0;font-weight:500">${esc(c.blurb)}</p></div>
+        <svg viewBox="0 0 100 100" style="width:clamp(90px,16vw,180px)" aria-hidden="true">${fruit(c.fruit, 50, 50, 1.9, 12)}</svg>
+      </div></div></section>
+    <section class="wrap" style="padding-bottom:3rem"><div class="grid g3">${list.map(productCard).join("")}</div></section>
+    <section class="wrap section" style="padding-top:1rem"><h2 style="font-size:2rem">More collections</h2><div class="chips">${others.map(o => `<a class="chip" href="#/collection/${o.slug}" style="--c:${o.color}"><span class="swatch"></span>${esc(o.name)}</a>`).join("")}<a class="chip" href="#/shop">Shop all</a></div></section>` };
+}
+
+function product(slug) {
+  const p = bySlug(slug); if (!p) return notFound();
+  const col = COLLECTIONS.find(c => c.slug === p.collections[0]);
+  const recs = RECIPES.filter(r => r.product === p.slug || (p.mix || []).includes(r.product)).slice(0, 2);
+  const related = PRODUCTS.filter(x => x !== p && x.collections.some(c => p.collections.includes(c))).concat(PRODUCTS.filter(x => x !== p && x.art === "can")).filter((x, i, a) => a.indexOf(x) === i).slice(0, 3);
+  const ff = p.fruit === "star" ? "orange" : p.fruit;
+  return { title: `${p.name} — ${BRAND.name}`, html: `
+  <div style="--c:${p.color}">
+  <div class="wrap" style="padding-top:1.5rem">${crumbs([["Shop", "#/shop"], [col.name, "#/collection/" + col.slug], [p.name]])}</div>
+  <section class="wrap pdp">
+    <div class="art-panel card">
+      <svg class="fruit-float" style="left:6%;top:8%;transform:rotate(-20deg)" viewBox="0 0 60 60" aria-hidden="true">${fruit(ff, 30, 30, 1.2)}</svg>
+      <svg class="fruit-float" style="right:6%;bottom:8%;transform:rotate(25deg)" viewBox="0 0 60 60" aria-hidden="true">${fruit(ff, 30, 30, 1.2)}</svg>
+      ${p.badge ? `<div class="sticker round" aria-hidden="true"><span>${esc(p.badge)}</span></div>` : ""}
+      ${art(p)}
+    </div>
+    <div>
+      <p class="kicker"><span class="swatch"></span> ${esc(p.kicker)}</p>
+      <h1 style="font-size:clamp(2.8rem,6vw,5rem)">${esc(p.name)}</h1>
+      <p class="price" id="pdpPrice" style="font-size:2rem;margin:0 0 .6rem">${money(p.variants[0].price)}</p>
+      <p class="lede">${esc(p.desc)}</p>
+      <ul class="notes" aria-label="Tasting notes">${p.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>
+      <div role="radiogroup" aria-label="Choose a size" class="variant-row" id="variants">
+        ${p.variants.map((v, i) => `<button type="button" role="radio" class="variant" aria-checked="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-i="${i}"><b>${esc(v.label)}</b> · ${money(v.price)}<small>${esc(v.note)}</small></button>`).join("")}
+      </div>
+      <div class="buy-row">
+        <div class="qty" role="group" aria-label="Quantity"><button type="button" id="qMinus" aria-label="Decrease quantity">−</button><output id="qVal" aria-live="polite">1</output><button type="button" id="qPlus" aria-label="Increase quantity">+</button></div>
+        <button class="btn" id="addBtn" style="flex:1;min-width:200px">Add to bag · <span id="addTotal">${money(p.variants[0].price)}</span></button>
+      </div>
+      <div class="perks"><div>🚚 Free over ${money(BRAND.freeShipping)}</div><div>♻️ Plastic-free pack</div><div>↩︎ 30-day returns</div></div>
+      <details class="acc" open><summary>${p.nutrition ? "Ingredients" : "Details"}</summary><div class="acc-body"><p style="margin:0">${esc(p.ingredients)}</p></div></details>
+      ${p.nutrition ? `<details class="acc"><summary>Nutrition per 330ml can</summary><div class="acc-body"><table class="table" style="background:none"><tbody>${p.nutrition.map(([k, v]) => `<tr><th scope="row" style="font-weight:500">${k}</th><td style="text-align:right;font-weight:700">${v}</td></tr>`).join("")}</tbody></table></div></details>` : ""}
+      <details class="acc"><summary>Delivery & returns</summary><div class="acc-body"><p>Standard delivery ${money(DELIVERY[0].price)} (free over ${money(BRAND.freeShipping)}), express next-day ${money(DELIVERY[1].price)}, or collect free from the Yard.</p><p style="margin:0"><a href="#/delivery">Delivery info</a> · <a href="#/legal/returns">Returns policy</a></p></div></details>
+    </div>
+  </section>
+  ${recs.length ? `<section class="section" style="padding-top:1rem"><div class="wrap"><div class="section-head"><div><p class="kicker">Make something</p><h2>Mix it with</h2></div></div><div class="grid g3">${recs.map(recipeCard).join("")}</div></div></section>` : ""}
+  <section class="section" style="padding-top:1rem"><div class="wrap"><div class="section-head"><h2>You might also like</h2></div><div class="grid g3">${related.map(productCard).join("")}</div></div></section>
+  </div>`,
+    mount() {
+      let v = 0, q = 1;
+      const upd = () => { $("#qVal").textContent = q; $("#pdpPrice").textContent = money(p.variants[v].price); $("#addTotal").textContent = money(p.variants[v].price * q); };
+      const vs = $$("#variants .variant");
+      const pick = i => { v = i; vs.forEach((b, j) => { b.setAttribute("aria-checked", j === i); b.tabIndex = j === i ? 0 : -1; }); upd(); };
+      vs.forEach((b, i) => {
+        b.addEventListener("click", () => pick(i));
+        b.addEventListener("keydown", e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const n = (i + d + vs.length) % vs.length; pick(n); vs[n].focus(); });
+      });
+      $("#qMinus").onclick = () => { q = Math.max(1, q - 1); upd(); };
+      $("#qPlus").onclick = () => { q = Math.min(99, q + 1); upd(); };
+      $("#addBtn").onclick = () => { addToBag(p.slug, v, q); openBag(); };
+    } };
+}
+
+function recipes() {
+  return { title: `Recipes — ${BRAND.name}`, html: `
+    ${pageHead("Recipes", "Zero-proof spritzes, floats, coolers and mules. Every one uses a can of Fizzwick and takes ten minutes or less.", [["Recipes"]])}
+    <section class="wrap" style="padding-bottom:3rem"><div class="grid g3">${RECIPES.map(recipeCard).join("")}</div></section>
+    ${ctaBand("Got a recipe?", "Tag us with your best Fizzwick creation — our favorites get a free 12-pack.", "#/contact", "Send it in", "#ff4fa0")}` };
+}
+
+function recipe(slug) {
+  const r = RECIPES.find(x => x.slug === slug); if (!r) return notFound();
+  const p = bySlug(r.product);
+  const more = RECIPES.filter(x => x !== r).slice(0, 3);
+  return { title: `${r.name} recipe — ${BRAND.name}`, html: `
+  <div style="--c:${r.color}">
+  <div class="wrap" style="padding-top:1.5rem">${crumbs([["Recipes", "#/recipes"], [r.name]])}</div>
+  <section class="wrap pdp">
+    <div class="card" style="overflow:hidden;background:var(--c)">${glassSVG(r)}</div>
+    <div>
+      <p class="kicker">Zero-proof recipe</p>
+      <h1 style="font-size:clamp(2.8rem,6vw,5rem)">${esc(r.name)}</h1>
+      <div class="meta" style="margin-bottom:1rem"><span>⏱ ${r.time}</span><span>${r.level}</span><span>Serves ${r.serves}</span></div>
+      <p class="lede">${esc(r.blurb)}</p>
+      <div class="card pad" style="margin-top:1.4rem"><h3>You'll need</h3><ul class="ingred">${r.ingredients.map((x, i) => `<li><label><input type="checkbox" id="ing${i}"><span>${esc(x)}</span></label></li>`).join("")}</ul></div>
+    </div>
+  </section>
+  <section class="wrap split" style="padding-bottom:3rem">
+    <div><h2>Method</h2><ol class="method">${r.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol></div>
+    <div><h2>Shop the soda</h2><div style="max-width:380px">${productCard(p)}</div></div>
+  </section>
+  <section class="section" style="padding-top:0"><div class="wrap"><h2>More recipes</h2><div class="grid g3">${more.map(recipeCard).join("")}</div></div></section>
+  </div>` };
+}
+
+function story() {
+  const tl = [["2019", "#ffcf33", "A kitchen and a SodaStream", "Two friends, one tiny flat, forty failed batches of blood orange soda. Batch forty-one was the one."],
+    ["2020", "#ff4fa0", "The Saturday market", "We sold 300 bottles from a folding table at Mellow Market. Sold out by 11am. Did it again every week for a year."],
+    ["2022", "#36d399", "Our first canning line", "A secondhand canning line, a leaky roof and a lot of grit. Hibiscus Berry Pop and Cucumber Mint Chill were born."],
+    ["2024", "#9b6bff", "Home at Tinplate Yard", "We moved into an old tin works by the river, with a tap room out front so you can drink it fresh off the line."],
+    ["2026", "#ff9a1f", "Six flavors and counting", "Ginger Fire Kick joins the family. We're now in cafés, delis and bars across " + BRAND.city + "."]];
+  const fanItems = [flavors[1], flavors[4], flavors[3]];
+  return { title: `Our story — ${BRAND.name}`, html: `
+    ${pageHead("Made loud,<br>made <span class='hl' style='--c:var(--pink)'>local</span>", `${BRAND.name} started in a kitchen in ${esc(BRAND.city)} with one simple idea: soda should taste like the thing on the label.`, [["Our story"]])}
+    <section class="wrap split" style="padding-bottom:3rem">
+      <div class="fan" style="height:420px">${fanItems.map((p, i) => `<figure class="polaroid" style="margin:0"><span class="tape" aria-hidden="true"></span>${scene(p, [-8, 6, -4][i], p.name)}<figcaption>${["batch no. 41", "the old tin works", "market day"][i]}</figcaption></figure>`).join("")}
+      <div class="sticker round" aria-hidden="true" style="background:var(--yellow)"><span>Est.<br>2019</span></div></div>
+      <div class="stack">
+        <p class="lede">We didn't set out to start a soda company. We set out to make a blood orange soda that actually tasted of blood oranges — and couldn't find one anywhere.</p>
+        <p>So we pressed our own. Then our friends wanted some. Then their friends. Today we still press whole fruit, steep real flowers and grate fresh ginger by the bucket, just in bigger buckets.</p>
+        <p>Every can is made at Tinplate Yard by a team of eleven, with fruit from growers we know by name. We use a third of the sugar of a typical soda and never use sweeteners, because the fruit should do the talking.</p>
+        <a class="btn" href="#/shop">Taste the lineup →</a>
+      </div>
+    </section>
+    <section class="section" style="padding-top:0"><div class="wrap split">
+      <div><h2>How we got here</h2><ol class="timeline">${tl.map(([y, c, h, t]) => `<li style="--c:${c}"><span class="yr">${y}</span><h3>${h}</h3><p>${t}</p></li>`).join("")}</ol></div>
+      <div class="stack"><h2>What we care about</h2>
+        ${[["Real ingredients", "If it's on the can, it's in the can. Juice, flowers and roots — never 'flavor systems'.", "#ff6a3d"], ["Less sugar", "Enough to lift the fruit, never enough to bury it. Never sweeteners.", "#ffcf33"], ["Infinitely recyclable", "Aluminum cans and plastic-free packaging, shipped in recycled cardboard.", "#36d399"], ["Paying fairly", "Living wages at the Yard and fair, fixed prices for our growers.", "#ff4fa0"]].map(([h, t, c]) => `<div class="card pad" style="--c:${c};border-left:14px solid var(--c)"><h3>${h}</h3><p style="margin:0">${t}</p></div>`).join("")}
+      </div></div></section>
+    ${ctaBand("Come visit the Yard", `Tap room open Thu–Sun at ${esc(BRAND.address)}. Fresh soda, tours on Saturdays.`, "#/contact", "Get directions", "#ffcf33")}` };
+}
+
+function stockists() {
+  return { title: `Stockists — ${BRAND.name}`, html: `
+    ${pageHead("Find us<br>near you", `Grab a cold one at these ${STOCKISTS.length} cafés, grocers, delis and bars around ${esc(BRAND.city)}. Tap a pin or a shop to see where it is.`, [["Stockists"]])}
+    <section class="wrap" style="padding-bottom:3rem">
+      <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;margin-bottom:1.4rem">
+        <label class="field-search" style="flex:1;max-width:420px"><span class="sr">Search stockists</span><span aria-hidden="true">⌕</span><input id="sq" type="search" placeholder="Search by name or area"></label>
+        <div class="chips" id="stypes" role="group" aria-label="Filter by type"><button class="chip" aria-pressed="true" data-t="All">All</button>${Object.entries(STOCK_TYPES).map(([t, c]) => `<button class="chip" aria-pressed="false" data-t="${t}" style="--c:${c}"><span class="swatch"></span>${t}</button>`).join("")}</div>
+      </div>
+      <div class="stock-layout">
+        <div class="card map">${mapSVG()}<div class="map-legend">${Object.entries(STOCK_TYPES).map(([t, c]) => `<span><span class="swatch" style="--c:${c}"></span>${t}</span>`).join("")}<span><span class="swatch" style="--c:#ff4fa0"></span>★ Our tap room</span></div></div>
+        <div class="card" style="overflow:hidden"><p id="scount" class="kicker" style="padding:.9rem 1rem;margin:0;border-bottom:var(--bw) solid var(--ink);background:var(--ink);color:var(--paper)" aria-live="polite"></p><ul class="stock-list" id="slist"></ul></div>
+      </div>
+    </section>
+    ${ctaBand("Want Fizzwick in your shop?", "Free local delivery, low minimums and a fridge full of happy customers.", "#/wholesale", "Become a stockist", "#36d399")}`,
+    mount() {
+      let q = "", t = "All", sel = null;
+      const pins = $$(".pin");
+      const draw = () => {
+        const vis = STOCKISTS.map((s, i) => ({ s, i })).filter(({ s }) => (t === "All" || s.type === t) && (!q || (s.name + " " + s.area + " " + s.addr + " " + s.type).toLowerCase().includes(q)));
+        const ids = new Set(vis.map(v => v.i));
+        pins.forEach(p => { const i = +p.dataset.pin; p.classList.toggle("dim", !ids.has(i)); p.classList.toggle("sel", i === sel); p.setAttribute("tabindex", ids.has(i) ? 0 : -1); });
+        $("#scount").textContent = `${vis.length} place${vis.length === 1 ? "" : "s"}${t !== "All" ? " · " + t : ""}`;
+        $("#slist").innerHTML = vis.length ? vis.map(({ s, i }) => `<li class="${i === sel ? "sel" : ""}" style="--c:${s.home ? "#ff4fa0" : STOCK_TYPES[s.type]}"><button data-s="${i}" aria-pressed="${i === sel}"><span class="num">${s.home ? "★" : i + 1}</span><span><h4>${esc(s.name)}</h4><p>${esc(s.addr)}, ${esc(s.area)}</p><p><b>${s.type}</b> · ${esc(s.hours)}</p></span></button></li>`).join("") : `<li style="padding:1.2rem"><p>No stockists match. <button class="link-btn" id="sreset">Clear filters</button></p></li>`;
+      };
+      const select = (i, scroll) => { sel = sel === i ? null : i; draw(); if (scroll && sel != null) { const li = $(`#slist [data-s="${i}"]`); li && li.scrollIntoView({ block: "nearest", behavior: "smooth" }); } };
+      pins.forEach(p => { p.addEventListener("click", () => select(+p.dataset.pin, true)); p.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(+p.dataset.pin, true); } }); });
+      $("#slist").addEventListener("click", e => { if (e.target.id === "sreset") { q = ""; t = "All"; $("#sq").value = ""; $$("#stypes .chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.t === "All")); draw(); return; } const b = e.target.closest("[data-s]"); if (b) select(+b.dataset.s, false); });
+      $("#sq").addEventListener("input", e => { q = e.target.value.trim().toLowerCase(); draw(); });
+      $("#stypes").addEventListener("click", e => { const b = e.target.closest("[data-t]"); if (!b) return; t = b.dataset.t; $$("#stypes .chip").forEach(c => c.setAttribute("aria-pressed", c === b)); draw(); });
+      draw();
+    } };
+}
+
+/* --- form utilities --- */
+const RX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+function field(id, label, opts = {}) {
+  const { type = "text", req = true, ac = "", ph = "", tag = "input", options = null, inputmode = "", full = false, max = "" } = opts;
+  const a = `id="${id}" name="${id}" class="input" ${req ? "required aria-required=\"true\"" : ""} ${ac ? `autocomplete="${ac}"` : ""} ${ph ? `placeholder="${esc(ph)}"` : ""} ${inputmode ? `inputmode="${inputmode}"` : ""} ${max ? `maxlength="${max}"` : ""} aria-describedby="${id}-err"`;
+  const ctl = tag === "textarea" ? `<textarea ${a}></textarea>` : tag === "select" ? `<select ${a}>${options.map(o => `<option value="${esc(o === options[0] && opts.placeholderFirst ? "" : o)}">${esc(o)}</option>`).join("")}</select>` : `<input type="${type}" ${a}>`;
+  return `<div class="field"${full ? ' style="grid-column:1/-1"' : ""}><label for="${id}">${esc(label)}${req ? "" : ' <span class="opt">(optional)</span>'}</label>${ctl}<p class="err" id="${id}-err"></p></div>`;
+}
+function validate(form, extra = {}) {
+  let first = null;
+  $$("[name]", form).forEach(el => {
+    if (el.type === "radio" || el.type === "checkbox" || el.closest("[hidden]")) return;
+    const v = el.value.trim(); let msg = "";
+    if (el.required && !v) msg = "This one's required.";
+    else if (v && el.type === "email" && !RX_EMAIL.test(v)) msg = "That email doesn't look quite right.";
+    else if (v && extra[el.name]) msg = extra[el.name](v) || "";
+    el.setAttribute("aria-invalid", msg ? "true" : "false");
+    const e = $("#" + el.id + "-err"); if (e) e.textContent = msg;
+    if (msg && !first) first = el;
+  });
+  if (first) first.focus();
+  return !first;
+}
+function liveClear(form) { form.addEventListener("input", e => { if (e.target.getAttribute("aria-invalid") === "true") { e.target.setAttribute("aria-invalid", "false"); const er = $("#" + e.target.id + "-err"); if (er) er.textContent = ""; } }); }
+function mailto(to, subject, data) { return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(Object.entries(data).map(([k, v]) => `${k}: ${v}`).join("\n"))}`; }
+function formData(form) { const o = {}; $$("[name]", form).forEach(el => { if ((el.type === "radio" || el.type === "checkbox") && !el.checked) return; o[el.name] = el.value.trim(); }); return o; }
+function thanks(title, text, href) {
+  return `<div class="card pad form-ok" tabindex="-1" id="okBox"><div class="big" aria-hidden="true">🎉</div><h2>${title}</h2><p>${text}</p>${href ? `<p class="muted" style="font-size:.9rem">This site works offline, so we've prepared your message as an email too.</p><a class="btn btn-ghost" href="${href}">Open in your email app</a>` : ""}</div>`;
+}
+
+function wholesale() {
+  const tiers = [["Starter", "5–19 cases", "Trade price", "Free local delivery"], ["Regular", "20–59 cases", "Extra 8% off", "Free delivery + POS kit"], ["Partner", "60+ cases", "Extra 15% off", "Dedicated rep + branded fridge"]];
+  return { title: `Wholesale — ${BRAND.name}`, html: `
+    ${pageHead("Stock <span class='hl' style='--c:var(--green)'>Fizzwick</span>", "Cafés, delis, grocers, bars, offices and caterers: get trade pricing, low minimums and a soda your customers will come back for.", [["Wholesale"]])}
+    <section class="wrap" style="padding-bottom:3rem">
+      <div class="grid g4" style="margin-bottom:2.5rem">${[["📦", "5-case minimum", "24 cans per case, mix any flavors."], ["🚚", "Free local delivery", `Weekly drops across ${esc(BRAND.city)}.`], ["📈", "~45% margin", "At our recommended shelf price."], ["🎨", "Free POS kit", "Shelf talkers, posters and stickers."]].map(([i, h, t]) => `<div class="card pad"><div style="font-size:2rem" aria-hidden="true">${i}</div><h3>${h}</h3><p style="margin:0">${t}</p></div>`).join("")}</div>
+      <div class="table-wrap" style="margin-bottom:3rem"><table class="table"><thead><tr><th scope="col">Tier</th><th scope="col">Monthly volume</th><th scope="col">Pricing</th><th scope="col">Perks</th></tr></thead><tbody>${tiers.map(r => `<tr>${r.map((c, i) => i ? `<td>${c}</td>` : `<th scope="row" class="display" style="font-size:1.3rem;font-weight:400">${c}</th>`).join("")}</tr>`).join("")}</tbody></table></div>
+      <div class="split">
+        <div class="stack"><h2>Apply for a trade account</h2><p>Tell us a little about your business and we'll send our trade price list and samples within 2 working days.</p>
+          <div class="note">Prefer email? Write to <a href="mailto:${BRAND.wholesaleEmail}"><b>${BRAND.wholesaleEmail}</b></a> or call <b>${esc(BRAND.phone)}</b>.</div>
+          <div class="card pad" style="--c:var(--yellow);background:var(--c)"><p class="quote" style="font-size:1.4rem">“Fizzwick is our fastest-moving fridge item, full stop.”</p><b>— Little Kettle Coffee, Old Town</b></div></div>
+        <div id="wsWrap"><form class="card pad form" id="wsForm" novalidate>
+          <div class="row2">${field("biz", "Business name", { ac: "organization" })}${field("wname", "Your name", { ac: "name" })}</div>
+          <div class="row2">${field("wemail", "Email", { type: "email", ac: "email" })}${field("wphone", "Phone", { type: "tel", ac: "tel", req: false })}</div>
+          <div class="row2">${field("btype", "Type of business", { tag: "select", options: ["Choose one…", "Café", "Grocer / deli", "Bar / restaurant", "Office", "Events / catering", "Other"], placeholderFirst: true })}${field("wcity", "Town / city", { ac: "address-level2" })}</div>
+          ${field("vol", "Expected cases per month", { tag: "select", options: ["Choose one…", "5–19", "20–59", "60+", "Not sure yet"], placeholderFirst: true })}
+          ${field("wmsg", "Anything else?", { tag: "textarea", req: false, ph: "Opening hours, fridge space, favorite flavors…" })}
+          <button class="btn" type="submit">Send application →</button>
+        </form></div>
+      </div>
+    </section>`,
+    mount() {
+      const f = $("#wsForm"); liveClear(f);
+      f.addEventListener("submit", e => { e.preventDefault(); if (!validate(f)) return; const d = formData(f);
+        $("#wsWrap").innerHTML = thanks(`Thanks, ${esc(d.wname.split(" ")[0])}!`, `We've got your application for <b>${esc(d.biz)}</b>. Our trade team will be in touch within 2 working days.`, mailto(BRAND.wholesaleEmail, `Wholesale application — ${d.biz}`, { Business: d.biz, Name: d.wname, Email: d.wemail, Phone: d.wphone, Type: d.btype, City: d.wcity, "Cases/month": d.vol, Message: d.wmsg }));
+        $("#okBox").focus(); });
+    } };
+}
+
+function faq() {
+  const cats = [...new Set(FAQS.map(f => f.cat))];
+  return { title: `FAQ — ${BRAND.name}`, html: `
+    ${pageHead("Questions,<br>answered", "Everything about orders, delivery, our drinks and wholesale. Can't find it? <a href='#/contact'>Ask us</a>.", [["FAQ"]])}
+    <section class="wrap" style="padding-bottom:3rem;max-width:880px">
+      <label class="field-search" style="margin-bottom:2rem"><span class="sr">Search questions</span><span aria-hidden="true">⌕</span><input id="fq" type="search" placeholder="Search e.g. sugar, delivery, vegan"></label>
+      <p id="fnone" hidden class="note">No questions match that search. Try another word, or <a href="#/contact">get in touch</a>.</p>
+      ${cats.map(c => `<div class="fcat" style="margin-bottom:2rem"><h2 style="font-size:2rem">${c}</h2>${FAQS.filter(f => f.cat === c).map(f => `<details class="acc fitem"><summary>${esc(f.q)}</summary><div class="acc-body"><p style="margin:0">${f.a}</p></div></details>`).join("")}</div>`).join("")}
+    </section>
+    ${ctaBand("Still wondering?", `Our team answers every message, usually within a day. ${esc(BRAND.hours)}.`, "#/contact", "Contact us", "#ff4fa0")}`,
+    mount() {
+      $("#fq").addEventListener("input", e => {
+        const q = e.target.value.trim().toLowerCase(); let any = false;
+        $$(".fcat").forEach(c => { let vis = 0; $$(".fitem", c).forEach(d => { const m = !q || d.textContent.toLowerCase().includes(q); d.hidden = !m; if (m) vis++; if (q && m) d.open = true; }); c.hidden = !vis; if (vis) any = true; });
+        $("#fnone").hidden = any;
+      });
+    } };
+}
+
+function delivery() {
+  return { title: `Delivery — ${BRAND.name}`, html: `
+    ${pageHead("Delivery &<br>collection", `Packed by hand at the Yard, shipped in recycled cardboard. Free standard delivery on orders over ${money(BRAND.freeShipping)}.`, [["Delivery"]])}
+    <section class="wrap" style="padding-bottom:3rem">
+      <div class="table-wrap" style="margin-bottom:2.5rem"><table class="table"><thead><tr><th scope="col">Option</th><th scope="col">When</th><th scope="col">Price</th></tr></thead><tbody>
+        ${DELIVERY.map(d => `<tr><th scope="row">${d.name}</th><td>${d.eta}</td><td><b>${d.price ? money(d.price) : "Free"}</b>${d.freeOver ? ` · free over ${money(d.freeOver)}` : ""}</td></tr>`).join("")}
+      </tbody></table></div>
+      <div class="grid g3">
+        <div class="card pad" style="--c:var(--yellow)"><h3>Dispatch times</h3><p style="margin:0">Orders placed before 2pm Mon–Fri leave the Yard the same day. Weekend orders go out on Monday.</p></div>
+        <div class="card pad"><h3>Where we deliver</h3><p style="margin:0">We deliver nationwide on the mainland. Islands and remote areas may take 1–2 extra days. We don't ship internationally yet.</p></div>
+        <div class="card pad"><h3>Tracking</h3><p style="margin:0">You'll get a tracking link by email as soon as your parcel leaves us. Need to redirect it? Use the courier's link.</p></div>
+        <div class="card pad"><h3>Collecting</h3><p style="margin:0">Choose "Collect from the Yard" at checkout. We'll email when it's ready — usually within 2 hours. Bring your order number to ${esc(BRAND.address)}.</p></div>
+        <div class="card pad"><h3>Damaged cans</h3><p style="margin:0">Cans are tough, couriers are tougher. If anything arrives dented or leaking, email a photo and we'll send replacements free.</p></div>
+        <div class="card pad"><h3>Returns</h3><p style="margin:0">Unopened cans and merch can be returned within 30 days. Read our full <a href="#/legal/returns">returns policy</a>.</p></div>
+      </div>
+    </section>
+    ${ctaBand("Ready to stock up?", `Spend ${money(BRAND.freeShipping)} and standard delivery's on us.`, "#/shop", "Shop now", "#ff6a3d")}` };
+}
+
+function contact() {
+  return { title: `Contact — ${BRAND.name}`, html: `
+    ${pageHead("Say hello", "Questions, compliments, complaints and recipe ideas all welcome. We reply to everything, usually within one working day.", [["Contact"]])}
+    <section class="wrap split" style="padding-bottom:3rem">
+      <div class="stack">
+        <div class="card pad" style="--c:var(--yellow);background:var(--c)"><p class="kicker">Email</p><h3 style="text-transform:none;font-size:1.6rem"><a href="mailto:${BRAND.email}">${BRAND.email}</a></h3></div>
+        <div class="card pad"><p class="kicker">Phone</p><h3><a href="tel:${BRAND.phone.replace(/[^+\d]/g, "")}" style="text-decoration:none">${esc(BRAND.phone)}</a></h3><p style="margin:0">${esc(BRAND.hours)}</p></div>
+        <div class="card pad"><p class="kicker">The Yard & tap room</p><h3>${esc(BRAND.address)}</h3><p style="margin:0">Tap room Thu–Sun, 12pm–10pm · Tours Saturdays at 2pm · <a href="#/stockists">See it on the map</a></p></div>
+        <div class="note">Looking to stock us? Head to <a href="#/wholesale">wholesale</a>. Order question? Check the <a href="#/faq">FAQ</a> first — it's quick.</div>
+      </div>
+      <div id="ctWrap"><form class="card pad form" id="ctForm" novalidate>
+        <div class="row2">${field("cname", "Your name", { ac: "name" })}${field("cemail", "Email", { type: "email", ac: "email" })}</div>
+        ${field("ctopic", "What's it about?", { tag: "select", options: ["Choose one…", "An order", "Our drinks", "Events & collabs", "Press", "Something else"], placeholderFirst: true })}
+        ${field("corder", "Order number", { req: false, ph: "e.g. FW-7K2Q9A" })}
+        ${field("cmsg", "Message", { tag: "textarea" })}
+        <button class="btn" type="submit">Send message →</button>
+      </form></div>
+    </section>`,
+    mount() {
+      const f = $("#ctForm"); liveClear(f);
+      f.addEventListener("submit", e => { e.preventDefault(); if (!validate(f, { cmsg: v => v.length < 10 ? "Tell us a little more (10+ characters)." : "" })) return; const d = formData(f);
+        $("#ctWrap").innerHTML = thanks(`Message received!`, `Thanks ${esc(d.cname.split(" ")[0])} — we'll reply to <b>${esc(d.cemail)}</b> within one working day.`, mailto(BRAND.email, `${d.ctopic}${d.corder ? " — " + d.corder : ""}`, { Name: d.cname, Email: d.cemail, Topic: d.ctopic, Order: d.corder, Message: d.cmsg }));
+        $("#okBox").focus(); });
+    } };
+}
+
+function bagPage() {
+  return { title: `Your bag — ${BRAND.name}`, html: `${pageHead("Your bag", "", [["Bag"]])}<section class="wrap co" id="bagPage"></section>`,
+    mount() {
+      refreshPageBag = () => {
+        const t = calc(); const el = $("#bagPage"); if (!el) return;
+        if (!t.lines.length) { el.innerHTML = `<div class="card" style="grid-column:1/-1">${emptyBag()}</div>`; return; }
+        el.innerHTML = `<div class="card pad">${shipMeter(t)}${t.lines.map(l => lineHTML(l)).join("")}</div>
+          <div class="co-summary card pad"><h2 style="font-size:2rem">Summary</h2>${promoBox()}${totalsHTML(t, false)}<a class="btn btn-block" href="#/checkout">Checkout →</a><a class="btn btn-ghost btn-block btn-sm" style="margin-top:.6rem" href="#/shop">Keep shopping</a></div>`;
+        bindPromo();
+      };
+      refreshPageBag();
+    } };
+}
+function promoBox() {
+  return promoOn ? `<p class="note" style="margin:.4rem 0 1rem">Code <b>${BRAND.promo.code}</b> applied — ${BRAND.promo.pct}% off. <button class="link-btn" id="promoX" type="button">Remove</button></p>`
+    : `<form class="promo" id="promoForm" novalidate><label class="sr" for="promoIn">Discount code</label><input class="input" id="promoIn" placeholder="Discount code" autocomplete="off"><button class="btn btn-ghost btn-sm" type="submit">Apply</button></form><p class="err" id="promoErr" style="margin-bottom:.8rem"></p>`;
+}
+function bindPromo() {
+  const f = $("#promoForm");
+  if (f) f.addEventListener("submit", e => { e.preventDefault(); const v = $("#promoIn").value.trim().toUpperCase(); if (v === BRAND.promo.code) { promoOn = true; store.set("promo", true); toast(`${BRAND.promo.pct}% off applied!`); renderBag(); } else { $("#promoErr").textContent = v ? "That code isn't valid." : "Enter a code first."; } });
+  const x = $("#promoX"); if (x) x.addEventListener("click", () => { promoOn = false; store.set("promo", false); renderBag(); });
+}
+function totalsHTML(t, withShip = true) {
+  return `<div class="totals"><div><span>Subtotal (${t.count} item${t.count === 1 ? "" : "s"})</span><b>${money(t.subtotal)}</b></div>
+    ${t.discount ? `<div><span>Discount (${BRAND.promo.code})</span><b>−${money(t.discount)}</b></div>` : ""}
+    <div><span>${withShip ? esc(t.method.name) : "Delivery"}</span><b>${withShip ? (t.shipping ? money(t.shipping) : "Free") : (t.toFree > 0 ? "From " + money(DELIVERY[0].price) : "Free")}</b></div>
+    <div class="grand"><span>Total</span><span>${money(withShip ? t.total : t.subtotal - t.discount + (t.toFree > 0 ? DELIVERY[0].price : 0))}</span></div></div>`;
+}
+
+const luhn = n => { let s = 0, alt = false; for (let i = n.length - 1; i >= 0; i--) { let d = +n[i]; if (alt) { d *= 2; if (d > 9) d -= 9; } s += d; alt = !alt; } return s % 10 === 0; };
+function checkout() {
+  if (!bag.length) return { title: `Checkout — ${BRAND.name}`, html: `${pageHead("Checkout", "", [["Bag", "#/bag"], ["Checkout"]])}<section class="wrap" style="padding-bottom:4rem"><div class="card">${emptyBag()}</div></section>` };
+  return { title: `Checkout — ${BRAND.name}`, html: `
+    ${pageHead("Checkout", "", [["Bag", "#/bag"], ["Checkout"]])}
+    <section class="wrap co">
+      <form id="coForm" class="stack" novalidate>
+        <div class="card pad form"><h2><span class="n">1</span>Contact</h2>
+          ${field("email", "Email", { type: "email", ac: "email" })}
+          ${field("phone", "Phone", { type: "tel", ac: "tel", req: false, ph: "For delivery updates" })}
+          <label style="display:flex;gap:.6rem;align-items:center;font-weight:500"><input type="checkbox" name="news" value="yes" style="width:20px;height:20px;accent-color:var(--ink)"> Send me new flavors and offers (no spam, promise)</label>
+        </div>
+        <div class="card pad form"><h2><span class="n">2</span>Delivery</h2>
+          <fieldset><legend class="sr">Delivery method</legend>
+          ${DELIVERY.map((d, i) => `<label class="radio-card"><input type="radio" name="method" value="${d.id}" ${i === 0 ? "checked" : ""}><span class="rc-main"><b>${d.name}</b><small>${d.eta}</small></span><b class="ship-price" data-m="${d.id}"></b></label>`).join("")}</fieldset>
+          <div id="addrBlock" class="form">
+            <div class="row2">${field("first", "First name", { ac: "given-name" })}${field("last", "Last name", { ac: "family-name" })}</div>
+            ${field("addr1", "Address", { ac: "address-line1" })}
+            ${field("addr2", "Apartment, suite, etc.", { ac: "address-line2", req: false })}
+            <div class="row3">${field("city", "Town / city", { ac: "address-level2" })}${field("zip", "Postcode / ZIP", { ac: "postal-code" })}${field("country", "Country", { tag: "select", ac: "country-name", options: ["United States", "Canada", "United Kingdom", "Ireland", "Australia", "New Zealand"] })}</div>
+          </div>
+          <div id="pickBlock" hidden class="form">
+            <div class="row2">${field("pfirst", "First name", { ac: "given-name" })}${field("plast", "Last name", { ac: "family-name" })}</div>
+            <p class="note" style="margin:0">Collect from <b>${esc(BRAND.address)}</b>. We'll email you when it's ready.</p>
+          </div>
+          ${field("notes", "Order or gift note", { tag: "textarea", req: false, ph: "Gift message, delivery instructions…" })}
+        </div>
+        <div class="card pad form"><h2><span class="n">3</span>Payment</h2>
+          <p class="note" style="margin:0"><b>Demo store:</b> no payment is taken and card details never leave this page. Connect your payment provider to go live. Test card: <code>4242 4242 4242 4242</code>.</p>
+          ${field("ccname", "Name on card", { ac: "cc-name" })}
+          ${field("ccnum", "Card number", { ac: "cc-number", inputmode: "numeric", ph: "1234 5678 9012 3456", max: "23" })}
+          <div class="row2">${field("ccexp", "Expiry (MM/YY)", { ac: "cc-exp", inputmode: "numeric", ph: "MM/YY", max: "5" })}${field("cccvc", "Security code", { ac: "cc-csc", inputmode: "numeric", ph: "CVC", max: "4" })}</div>
+          <label style="display:flex;gap:.6rem;align-items:flex-start;font-weight:500"><input type="checkbox" id="agree" name="agree" value="yes" style="width:20px;height:20px;accent-color:var(--ink);margin-top:.15em;flex-shrink:0"> <span>I agree to the <a href="#/legal/terms">terms of sale</a> and have read the <a href="#/legal/privacy">privacy policy</a>.</span></label>
+          <p class="err" id="agree-err"></p>
+          <button class="btn btn-block" type="submit" id="payBtn">Place order</button>
+        </div>
+      </form>
+      <aside class="co-summary card pad" aria-label="Order summary" id="coSum"></aside>
+    </section>`,
+    mount() {
+      const f = $("#coForm"); liveClear(f);
+      const method = () => (f.querySelector("[name=method]:checked") || {}).value || "standard";
+      refreshPageBag = () => {
+        const t = calc(method());
+        if (!t.lines.length) { route(); return; }
+        $("#coSum").innerHTML = `<h2 style="font-size:2rem">Your order</h2>${t.lines.map(l => lineHTML(l)).join("")}<hr class="rule" style="margin:1rem 0">${promoBox()}${totalsHTML(t)}`;
+        $$(".ship-price").forEach(el => { const d = DELIVERY.find(x => x.id === el.dataset.m); const a = t.subtotal - t.discount; el.textContent = !d.price || (d.freeOver && a >= d.freeOver) ? "Free" : money(d.price); });
+        $("#payBtn").textContent = `Place order · ${money(t.total)}`;
+        bindPromo();
+      };
+      f.addEventListener("change", e => {
+        if (e.target.name === "method") { const pick = e.target.value === "pickup"; $("#addrBlock").hidden = pick; $("#pickBlock").hidden = !pick; refreshPageBag(); }
+      });
+      $("#ccnum").addEventListener("input", e => { const d = e.target.value.replace(/\D/g, "").slice(0, 19); e.target.value = d.replace(/(.{4})/g, "$1 ").trim(); });
+      $("#ccexp").addEventListener("input", e => { let d = e.target.value.replace(/\D/g, "").slice(0, 4); if (d.length > 2) d = d.slice(0, 2) + "/" + d.slice(2); e.target.value = d; });
+      $("#cccvc").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4); });
+      f.addEventListener("submit", e => {
+        e.preventDefault();
+        const ok = validate(f, {
+          ccnum: v => { const d = v.replace(/\D/g, ""); return d.length < 12 || !luhn(d) ? "Please check the card number." : ""; },
+          ccexp: v => { const m = /^(\d{2})\/(\d{2})$/.exec(v); if (!m || +m[1] < 1 || +m[1] > 12) return "Use MM/YY."; const now = new Date(); const exp = new Date(2000 + +m[2], +m[1], 1); return exp <= now ? "This card has expired." : ""; },
+          cccvc: v => /^\d{3,4}$/.test(v) ? "" : "3 or 4 digits.",
+          zip: v => v.length < 3 ? "Please check your postcode." : "",
+        });
+        const ag = $("#agree"); $("#agree-err").textContent = ag.checked ? "" : "Please accept the terms to continue.";
+        if (!ok) return; if (!ag.checked) { ag.focus(); return; }
+        const d = formData(f), t = calc(method()), pick = t.method.id === "pickup";
+        const id = "FW-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+        const orderRec = { id, date: new Date().toISOString(), email: d.email, name: pick ? `${d.pfirst} ${d.plast}` : `${d.first} ${d.last}`, first: pick ? d.pfirst : d.first,
+          address: pick ? null : [d.addr1, d.addr2, d.city, d.zip, d.country].filter(Boolean).join(", "), method: t.method.name, eta: t.method.eta, notes: d.notes,
+          card: "•••• " + d.ccnum.replace(/\D/g, "").slice(-4),
+          lines: t.lines.map(l => ({ slug: l.slug, v: l.v, qty: l.qty, name: l.p.name, label: l.vr.label, total: l.total })),
+          subtotal: t.subtotal, discount: t.discount, shipping: t.shipping, total: t.total };
+        const orders = store.get("orders", []); orders.unshift(orderRec); store.set("orders", orders.slice(0, 20));
+        window.__lastOrder = orderRec; refreshPageBag = () => {};
+        bag = []; promoOn = false; store.set("promo", false); saveBag();
+        location.hash = "#/order/" + id;
+      });
+      refreshPageBag();
+    } };
+}
+
+function order(id) {
+  const o = store.get("orders", []).find(x => x.id === id) || window.__lastOrder;
+  if (!o) return { title: "Order not found", html: `${pageHead("Order not found", "We couldn't find that order on this device. Check your confirmation email, or contact us with your order number.", [["Order"]])}<section class="wrap" style="padding-bottom:4rem"><a class="btn" href="#/contact">Contact us</a></section>` };
+  return { title: `Order ${o.id} — ${BRAND.name}`, html: `
+    <section class="page-head"><div class="wrap" style="max-width:900px">
+      <div class="card pad" style="--c:var(--green);background:var(--c);position:relative;overflow:hidden">
+        <div class="sticker burst" style="position:absolute;right:16px;top:16px;left:auto;bottom:auto;width:110px" aria-hidden="true">${burstSVG("#ffcf33")}<span>Woo!</span></div>
+        <p class="kicker">Order confirmed</p><h1 style="font-size:clamp(2.6rem,7vw,5rem);max-width:12ch">Cheers, ${esc(o.first)}!</h1>
+        <p class="lede" style="font-weight:500;margin:0">Order <b>${esc(o.id)}</b> is in. We've sent a receipt to <b>${esc(o.email)}</b>.</p>
+      </div></div></section>
+    <section class="wrap split" style="max-width:900px;padding-bottom:4rem">
+      <div class="card pad"><h2 style="font-size:2rem">Items</h2>${o.lines.map(l => { const p = bySlug(l.slug); return `<div class="line" style="--c:${p ? p.color : "#ddd"}"><span class="line-thumb" aria-hidden="true">${p ? art(p) : ""}</span><div><h4>${esc(l.name)}</h4><p class="v" style="margin:0">${esc(l.label)} · Qty ${l.qty}</p></div><div class="lp">${money(l.total)}</div></div>`; }).join("")}
+        <div class="totals" style="margin-top:1rem"><div><span>Subtotal</span><b>${money(o.subtotal)}</b></div>${o.discount ? `<div><span>Discount</span><b>−${money(o.discount)}</b></div>` : ""}<div><span>${esc(o.method)}</span><b>${o.shipping ? money(o.shipping) : "Free"}</b></div><div class="grand"><span>Paid</span><span>${money(o.total)}</span></div></div></div>
+      <div class="stack">
+        <div class="card pad"><p class="kicker">${o.address ? "Delivering to" : "Collecting from"}</p><p style="margin:0"><b>${esc(o.name)}</b><br>${esc(o.address || BRAND.address)}</p></div>
+        <div class="card pad"><p class="kicker">When</p><p style="margin:0"><b>${esc(o.method)}</b><br>${esc(o.eta)}</p></div>
+        <div class="card pad"><p class="kicker">Payment</p><p style="margin:0">${esc(o.card)} · ${new Date(o.date).toLocaleString(BRAND.locale, { dateStyle: "medium", timeStyle: "short" })}</p></div>
+        <div style="display:flex;gap:.8rem;flex-wrap:wrap"><a class="btn" href="#/shop">Keep shopping</a><button class="btn btn-ghost" onclick="window.print()">Print receipt</button></div>
+        <p class="muted" style="font-size:.9rem">Need to change something? <a href="#/contact">Contact us</a> within 2 hours with your order number.</p>
+      </div></section>` };
+}
+
+function legal(slug) {
+  const L = LEGAL[slug]; if (!L) return notFound();
+  return { title: `${L.title} — ${BRAND.name}`, html: `
+    ${pageHead(esc(L.title), `Last updated ${LEGAL_UPDATED}.`, [["Legal"], [L.title]])}
+    <section class="wrap legal-layout"><nav class="side-nav" aria-label="Legal pages">${Object.entries(LEGAL).map(([k, v]) => `<a href="#/legal/${k}" ${k === slug ? 'aria-current="page"' : ""}>${esc(v.title)}</a>`).join("")}</nav>
+    <article class="card pad prose">${L.body.map(([h, t]) => `<h2>${esc(h)}</h2><p>${esc(t)}</p>`).join("")}<hr class="rule"><p class="muted" style="margin:0">Questions about this policy? Email <a href="mailto:${BRAND.email}">${BRAND.email}</a>. This template text is a starting point — have it reviewed for your jurisdiction before going live.</p></article></section>` };
+}
+
+function notFound() {
+  return { title: `Not found — ${BRAND.name}`, html: `<section class="section"><div class="wrap" style="text-align:center;max-width:640px"><div style="width:140px;margin:0 auto 1rem;transform:rotate(-12deg)">${canSVG({ ...flavors[0], canLabel: "OOPS" })}</div><h1>Lost the fizz</h1><p class="lede" style="margin:0 auto 1.5rem">That page has gone flat. Let's get you somewhere bubblier.</p><div class="hero-ctas" style="justify-content:center"><a class="btn" href="#/">Home</a><a class="btn btn-ghost" href="#/shop">Shop</a></div></div></section>` };
+}
+
+/* =====================================================================
+   7. ROUTER & CHROME
+   ===================================================================== */
+const ROUTES = [
+  [/^\/?$/, home], [/^\/shop$/, shop], [/^\/collection\/([\w-]+)$/, collection], [/^\/product\/([\w-]+)$/, product],
+  [/^\/recipes$/, recipes], [/^\/recipe\/([\w-]+)$/, recipe], [/^\/story$/, story], [/^\/stockists$/, stockists],
+  [/^\/wholesale$/, wholesale], [/^\/faq$/, faq], [/^\/delivery$/, delivery], [/^\/contact$/, contact],
+  [/^\/bag$/, bagPage], [/^\/checkout$/, checkout], [/^\/order\/([\w-]+)$/, order], [/^\/legal\/([\w-]+)$/, legal],
+];
+const NAV = [["Shop", "#/shop"], ["Recipes", "#/recipes"], ["Our story", "#/story"], ["Stockists", "#/stockists"], ["Wholesale", "#/wholesale"]];
+let firstRender = true;
+function route() {
+  const path = (location.hash.replace(/^#/, "") || "/").split("?")[0];
+  let page = null;
+  for (const [rx, fn] of ROUTES) { const m = rx.exec(path); if (m) { page = fn(...m.slice(1)); break; } }
+  if (!page) page = notFound();
+  refreshPageBag = () => {};
+  const main = $("#main");
+  main.innerHTML = page.html;
+  document.title = page.title;
+  if (page.mount) page.mount();
+  $$("#nav a").forEach(a => { const h = a.getAttribute("href").slice(1); const cur = path === h || (h === "/shop" && /^\/(product|collection)\//.test(path)) || (h === "/recipes" && path.startsWith("/recipe/")); cur ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
+  $("#nav").classList.remove("open"); $("#menuBtn").setAttribute("aria-expanded", "false");
+  window.scrollTo(0, 0);
+  if (!firstRender) main.focus({ preventScroll: true });
+  firstRender = false;
+}
+function chrome() {
+  $("#announce").innerHTML = `Free delivery over <b>${money(BRAND.freeShipping)}</b> · New here? Use <b>${BRAND.promo.code}</b> for ${BRAND.promo.pct}% off`;
+  $("#logo").innerHTML = logoSVG() + esc(BRAND.name);
+  $("#nav").innerHTML = NAV.map(([t, h]) => `<a href="${h}">${t}</a>`).join("");
+  $("#foot").innerHTML = `<div class="wrap">
+    <div class="foot-grid">
+      <div><a class="logo" href="#/" style="color:var(--paper)">${logoSVG()}${esc(BRAND.name)}</a><p style="margin:1rem 0 0;max-width:36ch;opacity:.85">${esc(BRAND.tagline)}, pressed and canned at Tinplate Yard, ${esc(BRAND.city)}.</p>
+        <form class="news" id="news" novalidate><label class="sr" for="newsIn">Email address</label><input class="input" id="newsIn" type="email" placeholder="Your email for new flavors" autocomplete="email"><button class="btn btn-sm" style="--c:var(--yellow)">Join</button></form><p id="newsMsg" role="status" style="margin:.6rem 0 0;font-weight:700"></p></div>
+      <div><h4>Shop</h4><ul><li><a href="#/shop">All products</a></li>${COLLECTIONS.map(c => `<li><a href="#/collection/${c.slug}">${esc(c.name)}</a></li>`).join("")}<li><a href="#/bag">Your bag</a></li></ul></div>
+      <div><h4>Explore</h4><ul><li><a href="#/recipes">Recipes</a></li><li><a href="#/story">Our story</a></li><li><a href="#/stockists">Stockists</a></li><li><a href="#/wholesale">Wholesale</a></li></ul></div>
+      <div><h4>Help</h4><ul><li><a href="#/faq">FAQ</a></li><li><a href="#/delivery">Delivery</a></li><li><a href="#/legal/returns">Returns</a></li><li><a href="#/contact">Contact</a></li></ul></div>
+      <div><h4>Legal</h4><ul>${Object.entries(LEGAL).map(([k, v]) => `<li><a href="#/legal/${k}">${esc(v.title)}</a></li>`).join("")}</ul></div>
+    </div>
+    <p class="foot-big" aria-hidden="true">${esc(BRAND.name)}</p>
+    <div class="foot-small"><span>© ${new Date().getFullYear()} ${esc(BRAND.name)} Soda Co. · ${esc(BRAND.address)}</span><span>${esc(BRAND.email)} · ${esc(BRAND.phone)}</span></div></div>`;
+  $("#news").addEventListener("submit", e => { e.preventDefault(); const v = $("#newsIn").value.trim(); if (!RX_EMAIL.test(v)) { $("#newsMsg").textContent = "Please enter a valid email."; return; } $("#news").remove(); $("#newsMsg").textContent = "You're on the list — welcome to the fizz club! 🎉"; });
+  if (!store.get("cookieOk", false)) {
+    const c = document.createElement("div"); c.className = "cookie card"; c.setAttribute("role", "region"); c.setAttribute("aria-label", "Cookie notice");
+    c.innerHTML = `<p><b>No tracking here.</b> We only use your browser's storage to remember your bag.</p><div class="chips"><button class="btn btn-sm" id="cookieOk">Sounds good</button><a class="chip" href="#/legal/cookies">Read more</a></div>`;
+    document.body.appendChild(c);
+    $("#cookieOk").onclick = () => { store.set("cookieOk", true); c.remove(); };
+  }
+}
+
+/* global events */
+document.addEventListener("click", e => {
+  const add = e.target.closest("[data-add]"); if (add) { addToBag(add.dataset.add, +add.dataset.v || 0, 1); openBag(); return; }
+  const q = e.target.closest("[data-qty]"); if (q) { setQty(q.dataset.qty, +q.dataset.d); return; }
+  const rm = e.target.closest("[data-remove]"); if (rm) { removeLine(rm.dataset.remove); return; }
+  if (e.target.closest("[data-open-bag]")) { openBag(); return; }
+  if (e.target.closest("[data-close-bag]")) { closeBag(!e.target.closest("a")); }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeBag();
+  if (e.key === "Tab" && $("#drawer").classList.contains("on")) {
+    const f = $$('#drawer a[href], #drawer button:not([disabled]), #drawer input');
+    if (!f.length) return; const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+});
+$("#menuBtn").addEventListener("click", () => { const n = $("#nav"); const o = n.classList.toggle("open"); $("#menuBtn").setAttribute("aria-expanded", o); });
+window.addEventListener("hashchange", route);
+window.addEventListener("storage", e => { if (e.key === "fw_bag") { bag = store.get("bag", []); renderBag(); } });
+
+chrome();
+renderBag();
+route();
+</script>
+</body>
+</html>
